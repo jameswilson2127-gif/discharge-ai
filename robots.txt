@@ -1,0 +1,6 @@
+User-agent: *
+Disallow: /admin.html
+Disallow: /setup/
+Allow: /
+
+Sitemap: https://dischargeai.in/sitemap.xml
