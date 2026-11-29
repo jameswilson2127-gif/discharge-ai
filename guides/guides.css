@@ -1,0 +1,66 @@
+/* Guides section: article pages that sit on top of the main site styles (styles.css). */
+.guide { max-width: 780px; margin: 0 auto; padding: 22px 18px 64px; }
+.crumbs { font-size: 13.5px; color: var(--muted); margin: 0 0 14px; }
+.crumbs a { color: var(--muted); text-decoration: none; }
+.crumbs a:hover { color: var(--accent-2); text-decoration: underline; }
+.guide h1 { font-size: 31px; line-height: 1.2; letter-spacing: -.6px; margin: 0 0 10px; }
+.guide .lede { font-size: 17px; color: var(--muted); margin: 0 0 18px; }
+.guide h2 { font-size: 22px; letter-spacing: -.3px; margin: 38px 0 10px; }
+.guide h3 { font-size: 17px; margin: 24px 0 6px; }
+.guide p, .guide li { font-size: 15.5px; line-height: 1.65; }
+.guide li { margin: 4px 0; }
+.guide table.simple { width: 100%; border-collapse: collapse; margin: 10px 0 18px; font-size: 14.5px; }
+.guide table.simple th, .guide table.simple td { border: 1px solid var(--line-2); padding: 8px 10px; text-align: left; vertical-align: top; }
+.guide table.simple th { background: var(--accent-soft); }
+.meta-line { font-size: 13.5px; color: var(--faint); margin: 0 0 18px; }
+
+.for-doctors { background: #fff8e1; border: 1px solid #f0d48a; border-radius: 12px; padding: 10px 14px; font-size: 14.5px; margin: 0 0 22px; }
+.toc { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px 18px; margin: 0 0 8px; }
+.toc b { font-size: 14px; }
+.toc ol { margin: 6px 0 0; padding-left: 20px; }
+.toc li { font-size: 14.5px; margin: 2px 0; }
+
+.cta { background: var(--accent); color: #fff; border-radius: var(--radius); padding: 20px; margin: 30px 0; box-shadow: var(--shadow); }
+.cta b { font-size: 19px; display: block; margin-bottom: 4px; }
+.cta p { color: rgba(255,255,255,.88); margin: 0 0 14px; font-size: 15px; }
+.cta .btn { background: #fff; color: var(--accent); border: 0; font-weight: 700; text-decoration: none; display: inline-block; }
+.cta .alt { color: #fff; margin: 10px 0 0 12px; font-size: 14.5px; white-space: nowrap; display: inline-block; }
+.dl { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0 6px; }
+.dl a { text-decoration: none; }
+
+/* A worked example printed like a real summary */
+.example { background: #fff; border: 1px solid var(--line-2); border-radius: 10px; padding: 26px 26px 20px; margin: 14px 0 8px;
+  font-family: var(--serif); box-shadow: var(--shadow); }
+.example .ex-tag { font-family: var(--ui); font-size: 12px; font-weight: 700; letter-spacing: .4px; color: #b3342c; border: 1.5px solid #e2a19c;
+  border-radius: 6px; padding: 2px 8px; display: inline-block; margin-bottom: 10px; }
+.example h4 { text-align: center; font-size: 19px; letter-spacing: .6px; margin: 0; }
+.example .dept { text-align: center; font-size: 14.5px; margin: 2px 0 14px; color: #333; }
+.example h5 { font-size: 14.5px; text-transform: uppercase; letter-spacing: .4px; margin: 16px 0 4px; border-bottom: 1px solid #ddd; padding-bottom: 2px; }
+.example p, .example li, .example td { font-size: 14.5px; line-height: 1.6; }
+.example table { width: 100%; border-collapse: collapse; margin: 4px 0; }
+.example td, .example th { border: 1px solid #cfcfcf; padding: 4px 7px; font-size: 13.5px; text-align: left; }
+.example th { background: #f3f3f3; font-family: var(--ui); font-weight: 600; }
+.example ol, .example ul { margin: 4px 0; padding-left: 22px; }
+.example .sign { margin-top: 22px; display: flex; justify-content: space-between; font-size: 14px; }
+.ex-note { font-size: 13.5px; color: var(--muted); margin: 0 0 18px; }
+
+.checklist { list-style: none; padding-left: 0; }
+.checklist li { padding-left: 30px; position: relative; }
+.checklist li::before { content: "☐"; position: absolute; left: 4px; top: -1px; font-size: 18px; color: var(--accent-2); }
+.mistake { border-left: 4px solid var(--warn-line); background: var(--warn-bg); padding: 8px 14px; border-radius: 0 10px 10px 0; margin: 10px 0; }
+.mistake b { display: block; }
+
+/* Guides home */
+.cards { display: grid; gap: 12px; margin: 18px 0; }
+.gcard { display: block; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px;
+  text-decoration: none; color: var(--ink); box-shadow: var(--shadow); }
+.gcard:hover { border-color: var(--accent-2); }
+.gcard .kind { font-size: 12px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--accent-2); }
+.gcard b { display: block; font-size: 17.5px; margin: 3px 0 4px; }
+.gcard span { color: var(--muted); font-size: 14.5px; }
+.related { margin-top: 36px; }
+.related h2 { font-size: 18px; }
+.guide-footer { text-align: center; color: var(--faint); font-size: 13px; padding: 24px 0 40px; }
+.guide-footer a { color: var(--muted); margin: 0 8px; }
+@media (min-width: 720px) { .cards { grid-template-columns: 1fr 1fr; } .guide h1 { font-size: 36px; } }
+@media print { .topbar, .cta, .toc, .crumbs, .related, .guide-footer, .for-doctors { display: none !important; } }
