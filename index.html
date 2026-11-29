@@ -9,7 +9,7 @@
   <title>Discharge AI — discharge summaries from case-file photos</title>
   <meta name="description" content="Photograph progress sheets, investigations and treatment charts. Review what the AI read, then print a draft discharge summary in your department's own format." />
   <meta name="theme-color" content="#ffffff" />
-  <link rel="stylesheet" href="styles.css?v=45" />
+  <link rel="stylesheet" href="styles.css?v=46" />
 </head>
 <body>
   <header class="topbar no-print">
@@ -123,6 +123,11 @@
       <button data-step="final"><span>3</span><em>Summary</em></button>
     </nav>
 
+    <div id="sampleBanner" class="sample-banner no-print" hidden>
+      <span><b>Sample case</b> · fictional patient, for trying DischargeAI. Doesn't use your free patients.</span>
+      <button class="btn small" id="sampleExit" type="button">Exit sample</button>
+    </div>
+
     <!-- HOME -->
     <section id="step-patient" class="home no-print">
       <label class="new-btn" id="newPatientBtn">
@@ -134,6 +139,10 @@
         <input id="homeCam" type="file" accept="image/*" capture="environment" hidden />
       </label>
       <label class="link-btn">or choose photos from the gallery<input id="homeGal" type="file" accept="image/*" multiple hidden /></label>
+      <button class="sample-btn" id="sampleBtn" type="button">
+        <span class="sample-ic" aria-hidden="true">🧪</span>
+        <span><b>Try a sample case</b><small>See a full discharge in about a minute, on a made-up patient. No photos needed, doesn't use your free patients.</small></span>
+      </button>
       <button class="btn big continue-btn" id="continueBtn" hidden>Continue current patient →</button>
 
       <div class="meter-card" id="meterCard"></div>
@@ -257,6 +266,11 @@
       </div>
       <article id="doc" class="doc" contenteditable="true" spellcheck="true"></article>
       <div class="no-print after-doc">
+        <div id="sampleDone" class="sample-done" hidden>
+          <b>That's DischargeAI on a sample case.</b>
+          <p>Your own patients work the same way: snap the case-file pages, mask the IDs, check the flags, then verify and sign.</p>
+          <button class="btn primary big" id="sampleOwn" type="button">📷 Try it with my own patient →</button>
+        </div>
         <div id="fbBox" class="fb-box">
           <b>How was this summary?</b>
           <div class="fb-row">
@@ -384,6 +398,6 @@
 
   <div id="toast" class="toast no-print" hidden></div>
 
-  <script type="module" src="app.js?v=45"></script>
+  <script type="module" src="app.js?v=46"></script>
 </body>
 </html>
