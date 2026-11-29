@@ -1,0 +1,500 @@
+{
+ "case_story": "The patient, a 58-year-old male, a known case of type 2 diabetes mellitus for 8 years on Tab Metformin 500 mg BD (taken irregularly) and hypertension for 3 years on Tab Amlodipine 5 mg OD, ex-smoker of 20 pack-years who quit 2 years back, with no known drug allergy, was admitted on 18/11/2026 at 10:30 AM with fever for 5 days (high grade, with chills), cough with yellowish expectoration for 4 days, breathlessness for 2 days (MMRC grade III) and decreased urine output for 1 day. There was no history of chest pain, haemoptysis or TB contact.\n\nOn admission: BP 100/60 mmHg, PR 112/min, RR 28/min, temperature 101.8°F, SpO2 88% on room air rising to 95% on 4 L O2, RBS 386 mg/dL. He was conscious and oriented; no pallor, icterus, cyanosis or pedal oedema. RS: bilateral air entry present, bronchial breath sounds in the right infrascapular area with coarse crepitations in the right infra-axillary and infrascapular areas. CVS S1S2 heard, no murmur; abdomen soft, non-tender; CNS no focal neurological deficit. Impression: community acquired pneumonia (right lower lobe), CURB-65 score 2; T2DM, uncontrolled; ?AKI (pre-renal); known case of HTN.\n\nInvestigations on 18/11/2026: Hb 12.8 g/dL, TLC 18,400/µL, platelets 2.1 lakh, urea 68 mg/dL, creatinine 2.1 mg/dL, Na 132, K 5.1 mmol/L, RBS 386 mg/dL, CRP 96 mg/L, HbA1c 9.8%, SGOT/SGPT 38/42 U/L, total bilirubin 0.8 mg/dL. ABG on room air: pH 7.38, pCO2 32, pO2 58, HCO3 19. Chest X-ray PA view: homogeneous opacity in the right lower zone with air bronchogram — right lower lobe consolidation.\n\nHe was started on oxygen to maintain SpO2 > 94%, Inj Ceftriaxone 1 g IV BD, Tab Azithromycin 500 mg OD for 5 days, IV NS at 100 ml/hr, Inj Human Actrapid SC as per RBS (sliding scale), Tab Paracetamol 650 mg SOS for temperature > 100°F and Inj Pantoprazole 40 mg IV OD. Metformin and Amlodipine were withheld. Blood and sputum cultures were sent.\n\n19/11/2026 (day 2): fever spikes reduced, cough persisting, breathlessness better; BP 110/70, PR 104, RR 24, temperature 100.4°F, SpO2 95% on 2 L O2, RBS 268, urine output 900 ml. Crepitations persisted in the right infra-axillary and infrascapular areas. AKI was noted as pre-renal (creatinine 2.1, urea 68). Treatment continued with O2 2 L via nasal prongs; Inj Insulin Glargine 10 U SC HS was started; strict intake-output charting.\n\n20/11/2026 (day 3): afebrile for 24 hours, oxygen weaned off; BP 120/76, PR 92, RR 20, temperature 99°F, SpO2 97% on room air, RBS 212, urine output 1800 ml. Sputum culture (reported 20/11/2026) grew Streptococcus pneumoniae (heavy growth), sensitive to ceftriaxone, cefuroxime, levofloxacin and vancomycin, resistant to cotrimoxazole. TLC 13,200, urea 42, creatinine 1.4, Na 135, K 4.6. IV fluids were stopped, diabetic diet 1800 kcal advised and Glargine increased to 12 U SC HS.\n\n21/11/2026 (day 4): comfortable, cough reduced, ambulant; BP 124/80, PR 84, RR 18, temperature 98.4°F, SpO2 98% on room air, FBS 156, PPBS 2?4 [?]. Crepitations reduced. Inj Ceftriaxone was changed to Tab Cefuroxime 500 mg BD; Tab Metformin 500 mg BD and Tab Amlodipine 5 mg OD were restarted. Insulin injection technique and self-monitoring of blood glucose were taught.\n\n22/11/2026 (day 5): afebrile for 3 days, stable, tolerating orally; BP 126/78, PR 80, RR 16, temperature 98.2°F, SpO2 98% on room air, FBS 138. Hb 12.6, TLC 8,200, platelets 2.8 lakh, urea 30, creatinine 1.0, Na 138, K 4.2, CRP 18. Blood culture: no growth after 48 hours, final report awaited. He was discharged on 22/11/2026 on Tab Cefuroxime 500 mg BD for 5 days, Tab Metformin 500 mg BD, Inj Insulin Glargine 12 U SC HS, Tab Amlodipine 5 mg OD, Tab Pantoprazole 40 mg OD before breakfast for 5 days and Tab Paracetamol 650 mg SOS, with advice to monitor fasting and 2-hour post-meal blood sugar and to review in Medicine OPD (Unit II) after 1 week with the RBS chart, CBC and RFT, repeat chest X-ray after 6 weeks, and collect the blood culture report.",
+ "age": "58",
+ "sex": "Male",
+ "admission_date": "18/11/2026",
+ "discharge_date": "22/11/2026",
+ "department": "General Medicine",
+ "known_case_of": [
+  "Type 2 diabetes mellitus x 8 years (Tab Metformin 500 mg BD, irregular)",
+  "Hypertension x 3 years (Tab Amlodipine 5 mg OD)",
+  "Ex-smoker, 20 pack-years, quit 2 years back"
+ ],
+ "chief_complaints": [
+  "Fever x 5 days, high grade with chills",
+  "Cough with yellowish expectoration x 4 days",
+  "Breathlessness x 2 days (MMRC III)",
+  "Decreased urine output x 1 day"
+ ],
+ "history_of_present_illness": "Fever for 5 days, high grade, associated with chills. Cough with yellowish expectoration for 4 days, followed by breathlessness for 2 days (MMRC grade III). Decreased urine output for 1 day.",
+ "relevant_negative_history": "No history of chest pain, haemoptysis or TB contact. No known drug allergy.",
+ "past_history_and_medications": "Known case of T2DM for 8 years on Tab Metformin 500 mg BD (irregular) and HTN for 3 years on Tab Amlodipine 5 mg OD. Ex-smoker, 20 pack-years, quit 2 years back.",
+ "past_events": [
+  {
+   "when": "8 years back",
+   "detail": "Diagnosed type 2 diabetes mellitus; on Tab Metformin 500 mg BD (irregular)"
+  },
+  {
+   "when": "3 years back",
+   "detail": "Diagnosed hypertension; on Tab Amlodipine 5 mg OD"
+  },
+  {
+   "when": "2 years back",
+   "detail": "Quit smoking (20 pack-years)"
+  }
+ ],
+ "admission_examination": {
+  "general_condition_sensorium": "Conscious, oriented",
+  "bp": "100/60 mmHg",
+  "pulse": "112/min",
+  "rr": "28/min",
+  "temperature": "101.8°F",
+  "spo2": "88% on room air → 95% on 4 L O2",
+  "gcs": "",
+  "general_examination": "No pallor, icterus, cyanosis or pedal oedema",
+  "cvs": "S1S2 heard, no murmur",
+  "rs": "Bilateral air entry present; bronchial breath sounds right infrascapular area; coarse crepitations right infra-axillary and infrascapular areas",
+  "abdomen": "Soft, non-tender",
+  "cns": "No focal neurological deficit"
+ },
+ "diagnoses": [
+  "Community acquired pneumonia (right lower lobe), CURB-65: 2",
+  "Type 2 diabetes mellitus, uncontrolled",
+  "Acute kidney injury (pre-renal), resolved",
+  "Hypertension"
+ ],
+ "investigations": [
+  {
+   "date": "18/11/2026",
+   "test": "Haemoglobin",
+   "value": "12.8",
+   "unit": "g/dL",
+   "flag": ""
+  },
+  {
+   "date": "18/11/2026",
+   "test": "TLC",
+   "value": "18,400",
+   "unit": "/µL",
+   "flag": "H"
+  },
+  {
+   "date": "18/11/2026",
+   "test": "Platelets",
+   "value": "2.1",
+   "unit": "lakh/µL",
+   "flag": ""
+  },
+  {
+   "date": "18/11/2026",
+   "test": "Urea",
+   "value": "68",
+   "unit": "mg/dL",
+   "flag": "H"
+  },
+  {
+   "date": "18/11/2026",
+   "test": "Creatinine",
+   "value": "2.1",
+   "unit": "mg/dL",
+   "flag": "H"
+  },
+  {
+   "date": "18/11/2026",
+   "test": "Sodium",
+   "value": "132",
+   "unit": "mmol/L",
+   "flag": "L"
+  },
+  {
+   "date": "18/11/2026",
+   "test": "Potassium",
+   "value": "5.1",
+   "unit": "mmol/L",
+   "flag": ""
+  },
+  {
+   "date": "18/11/2026",
+   "test": "RBS",
+   "value": "386",
+   "unit": "mg/dL",
+   "flag": "H"
+  },
+  {
+   "date": "18/11/2026",
+   "test": "CRP",
+   "value": "96",
+   "unit": "mg/L",
+   "flag": "H"
+  },
+  {
+   "date": "18/11/2026",
+   "test": "HbA1c",
+   "value": "9.8",
+   "unit": "%",
+   "flag": "H"
+  },
+  {
+   "date": "18/11/2026",
+   "test": "SGOT",
+   "value": "38",
+   "unit": "U/L",
+   "flag": ""
+  },
+  {
+   "date": "18/11/2026",
+   "test": "SGPT",
+   "value": "42",
+   "unit": "U/L",
+   "flag": ""
+  },
+  {
+   "date": "18/11/2026",
+   "test": "Total bilirubin",
+   "value": "0.8",
+   "unit": "mg/dL",
+   "flag": ""
+  },
+  {
+   "date": "18/11/2026",
+   "test": "ABG pH (room air)",
+   "value": "7.38",
+   "unit": "",
+   "flag": ""
+  },
+  {
+   "date": "18/11/2026",
+   "test": "ABG pCO2",
+   "value": "32",
+   "unit": "mmHg",
+   "flag": "L"
+  },
+  {
+   "date": "18/11/2026",
+   "test": "ABG pO2",
+   "value": "58",
+   "unit": "mmHg",
+   "flag": "L"
+  },
+  {
+   "date": "18/11/2026",
+   "test": "ABG HCO3",
+   "value": "19",
+   "unit": "mmol/L",
+   "flag": "L"
+  },
+  {
+   "date": "20/11/2026",
+   "test": "Haemoglobin",
+   "value": "12.4",
+   "unit": "g/dL",
+   "flag": ""
+  },
+  {
+   "date": "20/11/2026",
+   "test": "TLC",
+   "value": "13,200",
+   "unit": "/µL",
+   "flag": "H"
+  },
+  {
+   "date": "20/11/2026",
+   "test": "Platelets",
+   "value": "2.4",
+   "unit": "lakh/µL",
+   "flag": ""
+  },
+  {
+   "date": "20/11/2026",
+   "test": "Urea",
+   "value": "42",
+   "unit": "mg/dL",
+   "flag": "H"
+  },
+  {
+   "date": "20/11/2026",
+   "test": "Creatinine",
+   "value": "1.4",
+   "unit": "mg/dL",
+   "flag": "H"
+  },
+  {
+   "date": "20/11/2026",
+   "test": "Sodium",
+   "value": "135",
+   "unit": "mmol/L",
+   "flag": ""
+  },
+  {
+   "date": "20/11/2026",
+   "test": "Potassium",
+   "value": "4.6",
+   "unit": "mmol/L",
+   "flag": ""
+  },
+  {
+   "date": "20/11/2026",
+   "test": "RBS",
+   "value": "212",
+   "unit": "mg/dL",
+   "flag": "H"
+  },
+  {
+   "date": "21/11/2026",
+   "test": "FBS",
+   "value": "156",
+   "unit": "mg/dL",
+   "flag": "H"
+  },
+  {
+   "date": "21/11/2026",
+   "test": "PPBS",
+   "value": "2?4 [?]",
+   "unit": "mg/dL",
+   "flag": ""
+  },
+  {
+   "date": "22/11/2026",
+   "test": "FBS",
+   "value": "138",
+   "unit": "mg/dL",
+   "flag": "H"
+  },
+  {
+   "date": "22/11/2026",
+   "test": "Haemoglobin",
+   "value": "12.6",
+   "unit": "g/dL",
+   "flag": ""
+  },
+  {
+   "date": "22/11/2026",
+   "test": "TLC",
+   "value": "8,200",
+   "unit": "/µL",
+   "flag": ""
+  },
+  {
+   "date": "22/11/2026",
+   "test": "Platelets",
+   "value": "2.8",
+   "unit": "lakh/µL",
+   "flag": ""
+  },
+  {
+   "date": "22/11/2026",
+   "test": "Urea",
+   "value": "30",
+   "unit": "mg/dL",
+   "flag": ""
+  },
+  {
+   "date": "22/11/2026",
+   "test": "Creatinine",
+   "value": "1.0",
+   "unit": "mg/dL",
+   "flag": ""
+  },
+  {
+   "date": "22/11/2026",
+   "test": "Sodium",
+   "value": "138",
+   "unit": "mmol/L",
+   "flag": ""
+  },
+  {
+   "date": "22/11/2026",
+   "test": "Potassium",
+   "value": "4.2",
+   "unit": "mmol/L",
+   "flag": ""
+  },
+  {
+   "date": "22/11/2026",
+   "test": "CRP",
+   "value": "18",
+   "unit": "mg/L",
+   "flag": "H"
+  }
+ ],
+ "imaging_and_other_tests": [
+  {
+   "date": "18/11/2026",
+   "test": "X-ray chest PA view",
+   "finding": "Homogeneous opacity in the right lower zone with air bronchogram, obscuring the right dome of diaphragm. Right costophrenic angle clear. Left lung field clear. Cardiac size within normal limits. Impression: right lower lobe consolidation."
+  },
+  {
+   "date": "20/11/2026",
+   "test": "Sputum culture & sensitivity (sample 18/11/2026)",
+   "finding": "Gram stain: Gram positive diplococci, plenty of pus cells. Culture: Streptococcus pneumoniae, heavy growth. Sensitive: ceftriaxone, cefuroxime, levofloxacin, vancomycin. Resistant: cotrimoxazole."
+  },
+  {
+   "date": "18/11/2026",
+   "test": "Blood culture & sensitivity",
+   "finding": "No growth after 48 hours of incubation. Final report after 5 days awaited."
+  }
+ ],
+ "events": [
+  {
+   "date": "20/11/2026",
+   "description": "Oxygen weaned off; SpO2 97% on room air"
+  },
+  {
+   "date": "21/11/2026",
+   "description": "IV Ceftriaxone switched to oral Cefuroxime"
+  }
+ ],
+ "operations": [],
+ "daily_progress": [
+  {
+   "date": "18/11/2026",
+   "note": "10:30 AM admission. BP 100/60, PR 112/min, RR 28/min, T 101.8°F, SpO2 88% on room air → 95% on 4 L O2, RBS 386. Fever 5 days with chills, productive cough 4 days, breathlessness 2 days (MMRC III), decreased urine output 1 day. Bronchial breath sounds and coarse crepitations right infra-axillary/infrascapular areas. Impression CAP right lower lobe (CURB-65: 2), T2DM uncontrolled, ?AKI pre-renal, HTN. Started O2, Inj Ceftriaxone 1 g IV BD, Tab Azithromycin 500 mg OD x 5 days, IV NS 100 ml/hr, Inj Human Actrapid sliding scale, Tab Paracetamol 650 mg SOS, Inj Pantoprazole 40 mg IV OD. Metformin and Amlodipine withheld. Cultures, CBC, RFT, SE, LFT, HbA1c, CRP, ABG and chest X-ray sent."
+  },
+  {
+   "date": "19/11/2026",
+   "note": "Day 2, 8:00 AM. BP 110/70, PR 104, RR 24, T 100.4°F, SpO2 95% on 2 L O2, RBS 268, urine output 900 ml. Fever spikes less, cough persisting, breathlessness better. Crepitations right IAA/ISA persisting. CXR: right lower zone consolidation. ABG (18/11): pH 7.38, pCO2 32, pO2 58, HCO3 19. Creatinine 2.1 (18/11), urea 68: AKI, pre-renal. Continued same; O2 2 L via nasal prongs; Inj Insulin Glargine 10 U SC HS started; strict I/O charting."
+  },
+  {
+   "date": "20/11/2026",
+   "note": "Day 3, 8:30 AM. BP 120/76, PR 92, RR 20, T 99°F, SpO2 97% on room air, RBS 212, urine output 1800 ml. Afebrile for 24 hours; O2 weaned off. Sputum culture: Streptococcus pneumoniae, sensitive to ceftriaxone. TLC 13,200 (down from 18,400), creatinine 1.4. Continued Inj Ceftriaxone 1 g IV BD; IV fluids stopped; diabetic diet 1800 kcal; Glargine increased to 12 U SC HS."
+  },
+  {
+   "date": "21/11/2026",
+   "note": "Day 4, 8:15 AM. BP 124/80, PR 84, RR 18, T 98.4°F, SpO2 98% on room air, FBS 156, PPBS 2?4 [?]. Comfortable, cough reduced, ambulant. Crepitations reduced right IAA. HbA1c 9.8% (18/11). Inj Ceftriaxone changed to Tab Cefuroxime 500 mg BD. Restarted Tab Metformin 500 mg BD (creatinine falling) and restarted Tab Amlodipine 5 mg OD. Insulin technique and SMBG taught to the patient."
+  },
+  {
+   "date": "22/11/2026",
+   "note": "Day 5, 9:00 AM. BP 126/78, PR 80, RR 16, T 98.2°F, SpO2 98% on room air, FBS 138. Afebrile for 3 days, stable, tolerating orally. Creatinine 1.0, TLC 8,200, CRP 18. Blood culture awaited. Discharged with advice."
+  }
+ ],
+ "medications": [
+  {
+   "form": "INJ",
+   "drug": "Ceftriaxone",
+   "dose": "1 g",
+   "route": "IV",
+   "frequency": "BD",
+   "dates": "18/11/2026 – 21/11/2026",
+   "on_discharge": false
+  },
+  {
+   "form": "TAB",
+   "drug": "Azithromycin",
+   "dose": "500 mg",
+   "route": "PO",
+   "frequency": "OD",
+   "dates": "18/11/2026 – 22/11/2026 (x 5 days)",
+   "on_discharge": false
+  },
+  {
+   "form": "INJ",
+   "drug": "Pantoprazole",
+   "dose": "40 mg",
+   "route": "IV",
+   "frequency": "OD",
+   "dates": "18/11/2026 – 21/11/2026",
+   "on_discharge": false
+  },
+  {
+   "form": "IVF",
+   "drug": "Normal saline",
+   "dose": "100 ml/hr",
+   "route": "IV",
+   "frequency": "",
+   "dates": "18/11/2026 – 20/11/2026",
+   "on_discharge": false
+  },
+  {
+   "form": "INJ",
+   "drug": "Human Actrapid (regular insulin)",
+   "dose": "as per RBS (sliding scale)",
+   "route": "SC",
+   "frequency": "TDS",
+   "dates": "18/11/2026 – 20/11/2026",
+   "on_discharge": false
+  },
+  {
+   "form": "INJ",
+   "drug": "Insulin Glargine",
+   "dose": "10 U",
+   "route": "SC",
+   "frequency": "HS",
+   "dates": "19/11/2026",
+   "on_discharge": false
+  },
+  {
+   "form": "other",
+   "drug": "Oxygen via nasal prongs",
+   "dose": "4 L → 2 L",
+   "route": "",
+   "frequency": "",
+   "dates": "18/11/2026 – 20/11/2026",
+   "on_discharge": false
+  },
+  {
+   "form": "TAB",
+   "drug": "Cefuroxime",
+   "dose": "500 mg",
+   "route": "PO",
+   "frequency": "BD",
+   "dates": "from 21/11/2026; x 5 days after discharge",
+   "on_discharge": true
+  },
+  {
+   "form": "TAB",
+   "drug": "Metformin",
+   "dose": "500 mg",
+   "route": "PO",
+   "frequency": "BD",
+   "dates": "withheld 18/11/2026; restarted 21/11/2026",
+   "on_discharge": true
+  },
+  {
+   "form": "INJ",
+   "drug": "Insulin Glargine",
+   "dose": "12 U",
+   "route": "SC",
+   "frequency": "HS",
+   "dates": "from 20/11/2026",
+   "on_discharge": true
+  },
+  {
+   "form": "TAB",
+   "drug": "Amlodipine",
+   "dose": "5 mg",
+   "route": "PO",
+   "frequency": "OD",
+   "dates": "withheld 18/11/2026; restarted 21/11/2026",
+   "on_discharge": true
+  },
+  {
+   "form": "TAB",
+   "drug": "Pantoprazole",
+   "dose": "40 mg",
+   "route": "PO",
+   "frequency": "OD",
+   "dates": "x 5 days, before breakfast",
+   "on_discharge": true
+  },
+  {
+   "form": "TAB",
+   "drug": "Paracetamol",
+   "dose": "650 mg",
+   "route": "PO",
+   "frequency": "SOS",
+   "dates": "",
+   "on_discharge": true
+  }
+ ],
+ "allergies": [],
+ "held_drugs": [],
+ "pending_investigations": [
+  "Blood culture & sensitivity (sent 18/11/2026) — final report awaited"
+ ],
+ "follow_up_plan": "Review in Medicine OPD (Unit II) after 1 week with RBS chart, CBC and RFT. Repeat chest X-ray after 6 weeks. Self-monitoring of fasting and 2-hour post-meal blood sugar, maintain a chart. Collect the blood culture report.",
+ "condition_at_last_note": {
+  "status": "Afebrile for 3 days, stable, tolerating orally",
+  "bp": "126/78 mmHg",
+  "pulse": "80/min",
+  "rr": "16/min",
+  "spo2": "98% on room air",
+  "other": "FBS 138 mg/dL; ambulant"
+ },
+ "unclear_items": [
+  {
+   "where": "Progress note 21/11/2026 — PPBS (left margin)",
+   "reading": "2?4",
+   "reason": "Middle digit smudged on the page; check the glucose chart"
+  }
+ ]
+}

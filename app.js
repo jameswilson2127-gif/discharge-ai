@@ -106,7 +106,7 @@ const saveCase = debounce(() => {
   if (!SS) return;
   store.set(SS, CASE_KEY, {
     savedAt: Date.now(),
-    caseId: state.caseId,
+    caseId: state.caseId, sample: !!state.sample,
     readLength: state.readLength, readAt: state.readAt, readSig: state.readSig,
     step: state.step === "templates" ? "patient" : state.step,
     patient: state.patient, data: state.data, draft: state.draft, draftTemplate: state.draftTemplate, docHtml: state.docHtml,
@@ -120,6 +120,7 @@ function restoreCase() {
   if (!c.savedAt || Date.now() - c.savedAt > ttl) { store.del(SS, CASE_KEY); return; } // stale case: wipe
   Object.assign(state.patient, c.patient || {});
   if (c.caseId) state.caseId = c.caseId;
+  state.sample = !!c.sample;
   if (c.readLength) state.readLength = c.readLength;
   if (c.readAt) { state.readAt = c.readAt; state.readSig = c.readSig; }
   for (const k of LEGACY_ID_FIELDS) delete state.patient[k];
@@ -760,6 +761,7 @@ function showStep(step, { keepEditor = false } = {}) {
   if (step === "templates" && !keepEditor) renderTemplateList();
   if (step === "review") { renderReview(); $("#tabInv").checked = !!state.patient.tabulate; }
   if (step === "final") { renderDocIfNeeded(); renderRxChecks(); }
+  renderSampleBanner();
   saveCase();
   window.scrollTo({ top: 0 });
 }
@@ -1096,6 +1098,7 @@ function askChoice({ title, text, primary, secondary, danger = false }) {
 
 async function extract() {
   if (!state.photos.length) return toast("Add at least one photo first.", true);
+  if (state.sample) return isSampleCase() ? sampleRead() : toast("The sample pages were changed. Open the sample again from the home screen, or start a new patient.", true, 6500);
   if (state.data) {
     // Re-reading is a full new (paid) AI read. Steer doctors back to Review unless pages really changed.
     const cost = `${readUnits()} more patient${readUnits() > 1 ? "s" : ""}`;
@@ -1179,6 +1182,76 @@ async function uploadImages() {
 // Keep the phone screen on while a read runs, so the answer isn't lost to a locked screen.
 async function wakeLock() {
   try { return await navigator.wakeLock?.request("screen"); } catch { return null; }
+}
+
+/* ---------- Sample case: a fictional patient to try the whole flow without real photos ----------
+   The 6 pages in /sample are made-up (IDs pre-masked, stamped SAMPLE). Their reading is stored in
+   /sample/case.json, so "Read pages" uses no allowance; writing the summary is the real AI step. */
+const SAMPLE_PAGES = [["page1.jpg", "admission"], ["page2.jpg", "progress"], ["page3.jpg", "progress"],
+  ["page4.jpg", "investigation"], ["page5.jpg", "investigation"], ["page6.jpg", "treatment"]];
+const SAMPLE_ID_PREFIX = "5a3b1e00"; // sample case ids start with this, so the admin panel can tell them apart
+const blobToUrl = (b) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = rej; r.readAsDataURL(b); });
+function isSampleCase() {
+  return !!state.sample && state.photos.length === SAMPLE_PAGES.length && state.photos.every((p) => p.sample);
+}
+async function startSample() {
+  if ((state.photos.length || state.data || state.draft) && !state.sample
+    && !confirm("Open the sample case? The current patient will be cleared from this device.")) return;
+  busy("Opening the sample case");
+  try {
+    const photos = await Promise.all(SAMPLE_PAGES.map(async ([f, kind]) => {
+      const r = await fetch(`sample/${f}?v=1`);
+      if (!r.ok) throw new Error(f);
+      return { id: uid(), kind, url: await blobToUrl(await r.blob()), masked: true, sample: true };
+    }));
+    clearCase();
+    state.sample = true;
+    state.photos = photos;
+    state.caseId = SAMPLE_ID_PREFIX + crypto.randomUUID().slice(8);
+    state.patient.name = "Sample Patient (fictional)";
+    state.patient.length = "standard";
+    if (!state.patient.templateId || !isBuiltin(state.patient.templateId)) state.patient.templateId = "default";
+    fillPatientForm(); renderLength();
+    renderPhotos();
+    showStep("photos");
+    store.set(LS, "dai_sample_tried", Date.now());
+    toast("Sample case opened: 6 made-up pages, names and IP numbers already masked. Tap “Read pages”.", false, 6500);
+  } catch {
+    toast("Could not open the sample case. Check your connection and try again.", true);
+  } finally {
+    busy(false);
+  }
+}
+async function sampleRead() {
+  busyStages([["Reading the sample pages", 1.2], ["Putting events in date order", 0.8], ["Checking drugs, doses and dates", 0.8], ["Almost done", 5]],
+    "This sample was read in advance, so it doesn't use your allowance.");
+  try {
+    const [r] = await Promise.all([fetch("sample/case.json?v=1"), new Promise((s) => setTimeout(s, 2800))]);
+    if (!r.ok) throw new Error("sample");
+    state.data = normalise(await r.json());
+    state.draft = null; state.draftTemplate = null; state.docHtml = null;
+    state.readLength = "standard"; state.readAt = Date.now(); state.readSig = photoSig();
+    const P = state.patient;
+    P.doa = state.data.admission_date; P.dod = state.data.discharge_date;
+    fillPatientForm();
+    $("#medConfirm").checked = false;
+    showStep("review");
+    pre = null; preCount = 0;
+    setTimeout(prefetchDraft, 300);
+  } catch {
+    toast("Could not load the sample. Please try again.", true);
+  } finally {
+    busy(false);
+  }
+}
+function renderSampleBanner() {
+  const on = !!state.sample && ["photos", "review", "final"].includes(state.step);
+  $("#sampleBanner").hidden = !on;
+  $("#sampleDone").hidden = !(on && state.step === "final");
+}
+async function leaveSample() {
+  clearCase();
+  showStep("patient");
 }
 
 /* ============================================================
@@ -1822,6 +1895,7 @@ function clearCase() {
   fillPatientForm(); renderPhotos(); $("#doc").innerHTML = "";
   setVerified(false);
   state.caseId = null; state.readLength = null; state.readAt = null; state.readSig = null;
+  state.sample = false;
   renderLength(); // next patient gets a fresh id
 }
 
@@ -1922,6 +1996,9 @@ function bind() {
 
   // Case photos
   const addCase = async (files) => { if (await addFiles(files, state.photos, MAX_CASE_PHOTOS, "other")) renderPhotos(); };
+  $("#sampleBtn").addEventListener("click", startSample);
+  $("#sampleExit").addEventListener("click", leaveSample);
+  $("#sampleOwn").addEventListener("click", leaveSample);
   // Home: one big button opens the camera; a new case starts from the first photo.
   const startCase = async (files, confirmed = false) => {
     if (!files?.length) return;
