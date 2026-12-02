@@ -1,8 +1,8 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { CONFIG } from "./config.js?v=46";
-import { DEFAULT_TEMPLATE, BUILTIN_TEMPLATES, isBuiltin, builtinById, suggestBuiltin, KINDS, buildDoc, normaliseTemplate, esc, setFactSource } from "./doc.js?v=46";
-import { buildChronology } from "./chrono.js?v=46";
-import { labPanel, consistencyIssues } from "./checks.js?v=46";
+import { CONFIG } from "./config.js?v=47";
+import { DEFAULT_TEMPLATE, BUILTIN_TEMPLATES, isBuiltin, builtinById, suggestBuiltin, KINDS, buildDoc, normaliseTemplate, esc, setFactSource } from "./doc.js?v=47";
+import { buildChronology } from "./chrono.js?v=47";
+import { labPanel, consistencyIssues } from "./checks.js?v=47";
 
 /* ============================================================
    Setup & helpers
@@ -1109,7 +1109,7 @@ async function extract() {
           text: `You added, removed or rotated pages since they were read${ago ? ` (${ago})` : ""}. Reading again uses ${cost} from your allowance and replaces the data you reviewed.`,
           primary: "Read again", secondary: "← Go to Review" }
       : { title: "These pages are already read",
-          text: `They were read${ago ? ` ${ago}` : " already"}. Reading the same pages again replaces the data you reviewed (free within an hour of the first read; after that it uses ${cost}). Corrections can be made on the Review screen instead.`,
+          text: `They were read${ago ? ` ${ago}` : " already"}. Reading the same pages again replaces the data you reviewed (the first repeat within an hour is free; after that it uses ${cost}). Corrections can be made on the Review screen instead.`,
           primary: "← Go to Review", secondary: "Read again anyway", danger: true });
     const readAgain = changed ? choice === "primary" : choice === "secondary";
     if (!readAgain) { if (choice) showStep("review"); return; }
@@ -1140,7 +1140,7 @@ async function extract() {
       length,
       images: await uploadImages(),
     });
-    if (r.free_reread) toast("Same pages read again within the hour, not counted against your allowance.", false, 5000);
+    if (r.free_reread) toast("Same pages read again within the hour: free this once. Further reads will be charged.", false, 5000);
     state.data = normalise(r.data);
     state.draft = null; state.draftTemplate = null; state.docHtml = null;
     state.readLength = length; // how carefully the photos were read
@@ -1672,7 +1672,7 @@ function showChargeInfo() {
       <tr><td>16–30 pages (read as Detailed)</td><td>3 patients</td></tr>
     </tbody></table>
     <ul><li>Rewriting a summary (changing length, template or instructions) is free.</li>
-      <li>Reading the same pages again within an hour is free.</li>${renew ? `<li>${esc(renew)}</li>` : ""}</ul>
+      <li>Reading the same pages again within an hour is free once; any further read is charged.</li>${renew ? `<li>${esc(renew)}</li>` : ""}</ul>
     <div class="ask-actions"><button class="btn primary" data-a="ok">Got it</button>${profile && !document.querySelector(".ask.activity") ? `<button class="btn" data-a="act">See my activity</button>` : ""}</div></div>`;
   box.addEventListener("click", (e) => {
     const a = e.target.closest("[data-a]");
@@ -2151,7 +2151,7 @@ function bind() {
       return { head: rows[0] || [], rows: rows.slice(1) };
     });
     try {
-      const { invPdf } = await import("./invpdf.js?v=46");
+      const { invPdf } = await import("./invpdf.js?v=47");
       const blob = invPdf({ title: "INVESTIGATIONS", subtitle: txt($(".dept", doc)), patient, tables });
       const name = (state.patient.name || "").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "_");
       const a = document.createElement("a");

@@ -416,8 +416,8 @@ async function handle(req: Request): Promise<Response> {
     const since = new Date(Date.now() - Number(env("FREE_REREAD_MINUTES", "60")) * 60e3).toISOString();
     const r = await fetch(`${env("SUPABASE_URL")}/rest/v1/usage_events?user_id=eq.${user.id}&kind=eq.extract&ok=is.true&photo_sig=eq.${photoSig}&created_at=gt.${encodeURIComponent(since)}&select=charged`, { headers: serviceHeaders() });
     const rows = r.ok ? await r.json() : [];
-    // Free only if the same pages were charged once in that hour, and at most 3 free repeats (limits abuse).
-    freeReread = Array.isArray(rows) && rows.some((x: any) => x.charged !== false) && rows.filter((x: any) => x.charged === false).length < 3;
+    // Free only if the same pages were charged once in that hour, and only 1 free repeat (limits abuse).
+    freeReread = Array.isArray(rows) && rows.some((x: any) => x.charged !== false) && rows.filter((x: any) => x.charged === false).length < Number(env("FREE_REREAD_MAX", "1"));
   } catch { /* if the check fails, charge as usual */ }
 
   const takeOne = async () => (await rpc("use_quota", {
