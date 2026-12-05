@@ -1,8 +1,8 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { CONFIG } from "./config.js?v=47";
-import { DEFAULT_TEMPLATE, BUILTIN_TEMPLATES, isBuiltin, builtinById, suggestBuiltin, KINDS, buildDoc, normaliseTemplate, esc, setFactSource } from "./doc.js?v=47";
-import { buildChronology } from "./chrono.js?v=47";
-import { labPanel, consistencyIssues } from "./checks.js?v=47";
+import { CONFIG } from "./config.js?v=48";
+import { DEFAULT_TEMPLATE, BUILTIN_TEMPLATES, isBuiltin, builtinById, suggestBuiltin, KINDS, buildDoc, normaliseTemplate, esc, setFactSource } from "./doc.js?v=48";
+import { buildChronology } from "./chrono.js?v=48";
+import { labPanel, consistencyIssues } from "./checks.js?v=48";
 
 /* ============================================================
    Setup & helpers
@@ -431,7 +431,7 @@ async function apiOnce(fn, body) {
   }
   let out = {};
   try { out = await r.json(); } catch { /* non-JSON */ }
-  if (!r.ok) throw Object.assign(new Error(out.error || `Request failed (${r.status})`), { status: r.status, busy: out.code === "busy" });
+  if (!r.ok) throw Object.assign(new Error(out.error || `Request failed (${r.status})`), { status: r.status, busy: out.code === "busy", code: out.code, quota: out.quota });
   return out;
 }
 
@@ -1528,17 +1528,17 @@ function genPayload() {
 }
 
 /* Background draft: start writing while the doctor reviews. Used only if nothing was changed
-   since; otherwise a fresh draft is written. At most 2 per patient to keep cost down. */
+   since; otherwise a fresh draft is written. Only 1 per patient to keep cost down. */
 let pre = null;
 let preCount = 0;
 function prefetchDraft() {
-  if (!state.data || preCount >= 2) return;
+  if (!state.data || preCount >= 1) return;
   let body;
   try { body = genPayload(); } catch { return; }
   const key = JSON.stringify(body);
   if (pre && pre.key === key) return;
   preCount++;
-  const promise = api("generate", { case_id: state.caseId || newCaseId(), ...body }, { quiet: true });
+  const promise = api("generate", { case_id: state.caseId || newCaseId(), background: true, ...body }, { quiet: true });
   promise.catch(() => {}); // a failed background draft just means writing normally later
   pre = { key, promise };
 }
@@ -1564,7 +1564,22 @@ async function generate() {
     let r = null;
     if (pre && pre.key === key) r = await pre.promise.catch(() => null);
     pre = null;
-    if (!r) r = await api("generate", { case_id: state.caseId || newCaseId(), ...body });
+    if (!r) {
+      const send = (extra = {}) => api("generate", { case_id: state.caseId || newCaseId(), ...body, ...extra });
+      try {
+        r = await send();
+      } catch (e) {
+        // First write + 3 rewrites per patient are free; after that a rewrite uses 1 discharge.
+        if (e.code !== "rewrite_paid") throw e;
+        busy(false);
+        if (!confirm(e.message)) return;
+        busyStages([["Writing the summary", 10], ["Almost done", 20]]);
+        r = await send({ allow_paid: true });
+      }
+    }
+    if (r.paid_rewrite) { toast("This rewrite used 1 discharge.", false, 5000); loadProfile(); }
+    else if (typeof r.free_rewrites_left === "number" && r.free_rewrites_left <= 1)
+      toast(r.free_rewrites_left === 1 ? "1 free rewrite left for this patient." : "No free rewrites left for this patient. The next rewrite uses 1 discharge.", false, 5000);
     state.draft = r.data;
     state.fbSent = false;
     state.draftTemplate = template;
@@ -1672,7 +1687,8 @@ function showChargeInfo() {
       <tr><td>16–30 pages (read as Detailed)</td><td>3 patients</td></tr>
     </tbody></table>
     <ul><li>Rewriting a summary (changing length, template or instructions) is free.</li>
-      <li>Reading the same pages again within an hour is free once; any further read is charged.</li>${renew ? `<li>${esc(renew)}</li>` : ""}</ul>
+      <li>Reading the same pages again within an hour is free once; any further read is charged.</li>
+      <li>Writing the summary is free, plus 3 rewrites per patient. Each further rewrite uses 1 discharge (you are asked first).</li>${renew ? `<li>${esc(renew)}</li>` : ""}</ul>
     <div class="ask-actions"><button class="btn primary" data-a="ok">Got it</button>${profile && !document.querySelector(".ask.activity") ? `<button class="btn" data-a="act">See my activity</button>` : ""}</div></div>`;
   box.addEventListener("click", (e) => {
     const a = e.target.closest("[data-a]");
@@ -2151,7 +2167,7 @@ function bind() {
       return { head: rows[0] || [], rows: rows.slice(1) };
     });
     try {
-      const { invPdf } = await import("./invpdf.js?v=47");
+      const { invPdf } = await import("./invpdf.js?v=48");
       const blob = invPdf({ title: "INVESTIGATIONS", subtitle: txt($(".dept", doc)), patient, tables });
       const name = (state.patient.name || "").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "_");
       const a = document.createElement("a");

@@ -69,7 +69,7 @@ async function logUsage(row: Record<string, unknown>) {
     const r = await post(row);
     // If a newer column isn't in the database yet (SQL file not run), still log the basics.
     if (r.status === 400) {
-      const { thinking_tokens, length, case_id, photos, ...basic } = row;
+      const { thinking_tokens, length, case_id, photos, background, ...basic } = row;
       await post(basic);
     }
   } catch (e) { console.error("logUsage", e); }
@@ -281,7 +281,7 @@ async function handle(req: Request): Promise<Response> {
   if (!user) return json({ error: "Please sign in again." }, 401);
   if (!(await termsAccepted(user.id))) return json({ error: "Please accept the Terms of Use to continue.", code: "terms" }, 428);
 
-  let payload: { case?: Record<string, unknown>; options?: Record<string, string>; template?: unknown; case_id?: string; length?: string };
+  let payload: { case?: Record<string, unknown>; options?: Record<string, string>; template?: unknown; case_id?: string; length?: string; background?: boolean; allow_paid?: boolean };
   try { payload = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
   const length = ["concise", "standard", "detailed"].includes(String(payload?.length)) ? String(payload.length) : "standard";
   // Random per-patient id that links this discharge's AI calls for cost reporting. Contains no patient data.
@@ -353,13 +353,44 @@ async function handle(req: Request): Promise<Response> {
     `APP-FILLED (do not write): ${appFilled.join("; ") || "none"}`,
   ].filter((x) => x !== null).join("\n");
 
+  // Per patient: the first write and 3 rewrites are free; each later rewrite uses 1 discharge.
+  // The app's background draft (at most 1 per patient, written while the doctor reviews) is never charged.
+  const background = payload?.background === true;
+  const FREE_WRITES = Number(env("FREE_WRITES_PER_CASE", "4"));
+  let fgDone = 0, bgDone = 0;
+  if (caseId) {
+    try {
+      const r = await fetch(`${env("SUPABASE_URL")}/rest/v1/usage_events?user_id=eq.${user.id}&kind=eq.generate&ok=is.true&case_id=eq.${caseId}&select=background`, { headers: serviceHeaders() });
+      const rows = r.ok ? await r.json() : [];
+      if (Array.isArray(rows)) for (const x of rows) x.background ? bgDone++ : fgDone++;
+    } catch { /* if the check fails, treat as free */ }
+  }
+  if (background && (bgDone >= 1 || fgDone >= 1)) return json({ error: "No background draft needed.", code: "skip" }, 409);
+  const paidRewrite = !background && fgDone >= FREE_WRITES;
+  let paidQ: any = null;
+  if (paidRewrite) {
+    if (payload?.allow_paid !== true) {
+      return json({ error: `You have used the 3 free rewrites for this patient. Another rewrite uses 1 discharge from your allowance. Continue?`, code: "rewrite_paid" }, 409);
+    }
+    paidQ = (await rpc("use_quota", {
+      p_user: user.id, p_kind: "extract",
+      p_free_limit: Number(env("FREE_MONTHLY_LIMIT", "5")),
+      p_pro_limit: Number(env("PRO_MONTHLY_LIMIT", "300")),
+    }))?.[0];
+    if (paidQ?.blocked) return json({ error: "This account has been suspended. Please contact support." }, 403);
+    if (!paidQ?.allowed) {
+      return json({ error: paidQ?.is_pro ? "No discharges left in this pack for another rewrite." : "No free discharges left this month for another rewrite. Upgrade to Pro to continue.", quota: paidQ }, 402);
+    }
+  }
+  const refundPaid = () => paidRewrite ? rpc("refund_quota", { p_user: user.id, p_kind: "extract" }).catch(() => {}) : Promise.resolve();
+
   const q = (await rpc("use_quota", {
     p_user: user.id, p_kind: "generate",
     p_free_limit: Number(env("FREE_MONTHLY_GENERATE_LIMIT", "20")),
     p_pro_limit: Number(env("PRO_MONTHLY_GENERATE_LIMIT", "1000")),
   }))?.[0];
-  if (q?.blocked) return json({ error: "This account has been suspended. Please contact support." }, 403);
-  if (!q?.allowed) return json({ error: "Monthly drafting limit reached.", quota: q }, 402);
+  if (q?.blocked) { await refundPaid(); return json({ error: "This account has been suspended. Please contact support." }, 403); }
+  if (!q?.allowed) { await refundPaid(); return json({ error: "Monthly drafting limit reached.", quota: q }, 402); }
 
   try {
     const thinking = {
@@ -390,7 +421,7 @@ async function handle(req: Request): Promise<Response> {
       for (const k of ["promptTokenCount", "candidatesTokenCount", "thoughtsTokenCount"]) u[k] = (u[k] ?? 0) + Number(r.usage?.[k] ?? 0);
       return u;
     }, {});
-    await logUsage({ user_id: user.id, kind: "generate", case_id: caseId, length, ok: true, model, ...costOf(usage, model) });
+    await logUsage({ user_id: user.id, kind: "generate", case_id: caseId, length, ok: true, model, background, ...costOf(usage, model) });
     const sections: Record<string, string> = {};
     for (const k of Object.keys(properties)) if (k !== "final_diagnosis") sections[k] = scrub(String(data?.[k] ?? "")) as string;
     if (split) {
@@ -410,11 +441,14 @@ async function handle(req: Request): Promise<Response> {
     }
     return json({
       data: { final_diagnosis: Array.isArray(data?.final_diagnosis) ? data.final_diagnosis.map((x: unknown) => scrub(String(x)) as string) : [], sections },
-      quota: q,
+      quota: paidQ ?? q,
+      paid_rewrite: paidRewrite,
+      free_rewrites_left: caseId && !background ? Math.max(FREE_WRITES - (fgDone + 1), 0) : null,
     });
   } catch (e) {
-    await logUsage({ user_id: user.id, kind: "generate", case_id: caseId, length, ok: false, model: (e as any)?.model ?? null, ...costOf((e as any)?.usage, (e as any)?.model ?? ""), error: String((e as Error)?.message ?? e).slice(0, 200) });
+    await logUsage({ user_id: user.id, kind: "generate", case_id: caseId, length, ok: false, model: (e as any)?.model ?? null, background, ...costOf((e as any)?.usage, (e as any)?.model ?? ""), error: String((e as Error)?.message ?? e).slice(0, 200) });
     await rpc("refund_quota", { p_user: user.id, p_kind: "generate" }).catch(() => {});
+    await refundPaid();
     console.error(e);
     if (/^Gemini error: (429|5\d\d)/.test(String((e as Error)?.message ?? ""))) {
       return json({ error: "Server is experiencing high demand.", code: "busy" }, 503);
