@@ -1,8 +1,8 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { CONFIG } from "./config.js?v=48";
-import { DEFAULT_TEMPLATE, BUILTIN_TEMPLATES, isBuiltin, builtinById, suggestBuiltin, KINDS, buildDoc, normaliseTemplate, esc, setFactSource } from "./doc.js?v=48";
-import { buildChronology } from "./chrono.js?v=48";
-import { labPanel, consistencyIssues } from "./checks.js?v=48";
+import { CONFIG } from "./config.js?v=49";
+import { DEFAULT_TEMPLATE, BUILTIN_TEMPLATES, isBuiltin, builtinById, suggestBuiltin, KINDS, buildDoc, normaliseTemplate, esc, setFactSource } from "./doc.js?v=49";
+import { buildChronology } from "./chrono.js?v=49";
+import { labPanel, consistencyIssues } from "./checks.js?v=49";
 
 /* ============================================================
    Setup & helpers
@@ -1109,7 +1109,7 @@ async function extract() {
           text: `You added, removed or rotated pages since they were read${ago ? ` (${ago})` : ""}. Reading again uses ${cost} from your allowance and replaces the data you reviewed.`,
           primary: "Read again", secondary: "← Go to Review" }
       : { title: "These pages are already read",
-          text: `They were read${ago ? ` ${ago}` : " already"}. Reading the same pages again replaces the data you reviewed (the first repeat within an hour is free; after that it uses ${cost}). Corrections can be made on the Review screen instead.`,
+          text: `They were read${ago ? ` ${ago}` : " already"}. Reading the same pages again replaces the data you reviewed (${effLength() === "detailed" ? `Detailed and long files are charged every time: this uses ${cost}` : `the first repeat within an hour is free; after that it uses ${cost}`}). Corrections can be made on the Review screen instead.`,
           primary: "← Go to Review", secondary: "Read again anyway", danger: true });
     const readAgain = changed ? choice === "primary" : choice === "secondary";
     if (!readAgain) { if (choice) showStep("review"); return; }
@@ -1528,13 +1528,14 @@ function genPayload() {
 }
 
 /* Background draft: start writing while the doctor reviews. Used only if nothing was changed
-   since; otherwise a fresh draft is written. Only 1 per patient to keep cost down. */
+   since; otherwise a fresh draft is written. Only 1 per patient, and never for Detailed (costly to throw away). */
 let pre = null;
 let preCount = 0;
 function prefetchDraft() {
   if (!state.data || preCount >= 1) return;
   let body;
   try { body = genPayload(); } catch { return; }
+  if (body.length === "detailed" || effLength() === "detailed") return;
   const key = JSON.stringify(body);
   if (pre && pre.key === key) return;
   preCount++;
@@ -1687,7 +1688,7 @@ function showChargeInfo() {
       <tr><td>16–30 pages (read as Detailed)</td><td>3 patients</td></tr>
     </tbody></table>
     <ul><li>Rewriting a summary (changing length, template or instructions) is free.</li>
-      <li>Reading the same pages again within an hour is free once; any further read is charged.</li>
+      <li>Reading the same pages again within an hour is free once (Concise and Standard only); any further read is charged. Detailed and 15+ page files are charged on every read.</li>
       <li>Writing the summary is free, plus 3 rewrites per patient. Each further rewrite uses 1 discharge (you are asked first).</li>${renew ? `<li>${esc(renew)}</li>` : ""}</ul>
     <div class="ask-actions"><button class="btn primary" data-a="ok">Got it</button>${profile && !document.querySelector(".ask.activity") ? `<button class="btn" data-a="act">See my activity</button>` : ""}</div></div>`;
   box.addEventListener("click", (e) => {
@@ -2167,7 +2168,7 @@ function bind() {
       return { head: rows[0] || [], rows: rows.slice(1) };
     });
     try {
-      const { invPdf } = await import("./invpdf.js?v=48");
+      const { invPdf } = await import("./invpdf.js?v=49");
       const blob = invPdf({ title: "INVESTIGATIONS", subtitle: txt($(".dept", doc)), patient, tables });
       const name = (state.patient.name || "").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "_");
       const a = document.createElement("a");

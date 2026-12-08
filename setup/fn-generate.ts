@@ -365,7 +365,7 @@ async function handle(req: Request): Promise<Response> {
       if (Array.isArray(rows)) for (const x of rows) x.background ? bgDone++ : fgDone++;
     } catch { /* if the check fails, treat as free */ }
   }
-  if (background && (bgDone >= 1 || fgDone >= 1)) return json({ error: "No background draft needed.", code: "skip" }, 409);
+  if (background && (length === "detailed" || bgDone >= 1 || fgDone >= 1)) return json({ error: "No background draft needed.", code: "skip" }, 409);
   const paidRewrite = !background && fgDone >= FREE_WRITES;
   let paidQ: any = null;
   if (paidRewrite) {

@@ -412,7 +412,8 @@ async function handle(req: Request): Promise<Response> {
   const hash = await crypto.subtle.digest("SHA-256", enc.encode(length + "|" + images.map((im) => im.mime + ":" + im.data).join("|")));
   const photoSig = [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
   let freeReread = false;
-  try {
+  // Detailed and 15+ page files cost several times more to read, so they are charged on every read.
+  if (length !== "detailed") try {
     const since = new Date(Date.now() - Number(env("FREE_REREAD_MINUTES", "60")) * 60e3).toISOString();
     const r = await fetch(`${env("SUPABASE_URL")}/rest/v1/usage_events?user_id=eq.${user.id}&kind=eq.extract&ok=is.true&photo_sig=eq.${photoSig}&created_at=gt.${encodeURIComponent(since)}&select=charged`, { headers: serviceHeaders() });
     const rows = r.ok ? await r.json() : [];
