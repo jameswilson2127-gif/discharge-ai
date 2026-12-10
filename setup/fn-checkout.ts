@@ -40,6 +40,14 @@ async function rest(path: string, init: RequestInit = {}) {
   return t ? JSON.parse(t) : null;
 }
 
+// Countries where the service is not offered yet (strict health-data laws: US, UK, EU/EEA,
+// Switzerland, Canada, Australia). The country comes from Cloudflare's IP lookup.
+const BLOCKED = new Set(("US PR GU VI AS MP UM GB GG JE IM AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE " +
+  "IS LI NO CH CA AU GF GP MQ RE YT MF").split(" "));
+const ipCountry = (req: Request) => (req.headers.get("cf-ipcountry") ?? "").toUpperCase();
+const regionBlocked = (req: Request) => BLOCKED.has(ipCountry(req));
+const REGION_MSG = "Discharge AI is not available in your country yet. Coming soon.";
+
 async function hmacHex(secret: string, body: string) {
   const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
   const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(body));
@@ -79,16 +87,28 @@ async function handle(req: Request): Promise<Response> {
 
   try {
     if (b.action === "create") {
+      // New purchases only; verifying a payment already made always goes through.
+      if (regionBlocked(req)) return json({ error: REGION_MSG, code: "region" }, 451);
       const plan = ["pro100", "monthly", "yearly"].includes(b.plan) ? b.plan : "monthly";
       const rows = await rest("app_settings?id=eq.1&select=data");
-      const price = priceFor(rows?.[0]?.data?.pricing, plan);
+      const settings = rows?.[0]?.data ?? {};
+      const price = priceFor(settings.pricing, plan);
       if (!price) return json({ error: "This plan is not available right now." }, 400);
-      const amount = price.rupees * 100;
+      // Doctors outside India pay in US dollars (price set in admin); India pays in rupees.
+      // Unknown country (no header) is treated as India, as before.
+      const country = ipCountry(req);
+      const intl = /^[A-Z]{2}$/.test(country) && country !== "IN";
+      const usd = Number(settings.pricing?.[plan]?.usd) || 0;
+      if (intl && !(usd > 0)) return json({ error: "This plan is not available outside India yet." }, 400);
+      const currency = intl ? "USD" : "INR";
+      const amount = intl ? Math.round(usd * 100) : price.rupees * 100;
+      // Rupee equivalent (paise) so admin revenue still adds up.
+      const amountInrPaise = intl ? Math.round(usd * (Number(settings.usd_inr) || 90) * 100) : amount;
       const r = await fetch("https://api.razorpay.com/v1/orders", {
         method: "POST",
         headers: { Authorization: `Basic ${btoa(`${keyId}:${keySecret}`)}`, "content-type": "application/json" },
         body: JSON.stringify({
-          amount, currency: "INR",
+          amount, currency,
           receipt: `pro_${plan}_${Date.now()}`.slice(0, 40),
           notes: { user_id: user.id, email: user.email ?? "", plan, days: String(price.days) },
         }),
@@ -100,9 +120,9 @@ async function handle(req: Request): Promise<Response> {
       const order = await r.json();
       await rest("orders", {
         method: "POST", headers: { Prefer: "return=minimal" },
-        body: JSON.stringify({ order_id: order.id, user_id: user.id, plan, amount_paise: amount, days: price.days }),
+        body: JSON.stringify({ order_id: order.id, user_id: user.id, plan, amount_paise: amountInrPaise, currency, amount_minor: amount, days: price.days }),
       });
-      return json({ order_id: order.id, key_id: keyId, amount, currency: "INR", plan, days: price.days });
+      return json({ order_id: order.id, key_id: keyId, amount, currency, plan, days: price.days });
     }
 
     if (b.action === "verify") {

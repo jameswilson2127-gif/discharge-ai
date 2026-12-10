@@ -1,6 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { CONFIG } from "./config.js?v=49";
-import { esc } from "./doc.js?v=49";
+import { CONFIG } from "./config.js?v=50";
+import { esc } from "./doc.js?v=50";
 
 const sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
 const $ = (s, r = document) => r.querySelector(s);
@@ -269,6 +269,7 @@ function fillSettings() {
   for (const [k] of PLAN_KEYS) {
     $(`#p_${k}_list`).value = P[k]?.list ?? ""; $(`#p_${k}_price`).value = P[k]?.price ?? "";
     $(`#p_${k}_limit`).value = P[k]?.limit ?? ""; $(`#p_${k}_enabled`).checked = P[k]?.enabled !== false;
+    $(`#p_${k}_usd`).value = P[k]?.usd ?? "";
   }
   $("#p_label").value = P.offer_label ?? ""; $("#p_ends").value = P.offer_ends ?? "";
   previewPrices();
@@ -277,7 +278,7 @@ function readPricing() {
   const num = (id) => ($(id).value === "" ? 0 : Math.round(Number($(id).value)));
   const out = { offer_label: $("#p_label").value.trim().slice(0, 30), offer_ends: $("#p_ends").value || null };
   for (const [k, days] of PLAN_KEYS) {
-    out[k] = { list: num(`#p_${k}_list`), price: num(`#p_${k}_price`), limit: num(`#p_${k}_limit`), days, enabled: $(`#p_${k}_enabled`).checked };
+    out[k] = { list: num(`#p_${k}_list`), price: num(`#p_${k}_price`), limit: num(`#p_${k}_limit`), days, enabled: $(`#p_${k}_enabled`).checked, usd: $(`#p_${k}_usd`).value === "" ? 0 : Number($(`#p_${k}_usd`).value) };
   }
   return out;
 }
@@ -287,7 +288,7 @@ function previewPrices() {
   const show = (x, name, per) => {
     if (!x.enabled) return `${name}: <i>Coming soon</i>`;
     const pay = on && x.price > 0 ? x.price : x.list;
-    return `${name}: <b>₹${int(pay)}</b>${on && x.price > 0 && x.list > x.price ? ` <s>₹${int(x.list)}</s>` : ""} ${per} (${int(x.limit)} patients/month)`;
+    return `${name}: <b>₹${int(pay)}</b>${on && x.price > 0 && x.list > x.price ? ` <s>₹${int(x.list)}</s>` : ""} ${per} (${int(x.limit)} patients/month)${x.usd > 0 ? `, outside India <b>$${x.usd}</b>` : ""}`;
   };
   $("#pricePreview").innerHTML = `Doctors see now: ${show(P.pro100, `Pro ${int(P.pro100.limit)}`, "/ month")} · ${show(P.monthly, `Pro ${int(P.monthly.limit)}`, "/ month")} · ${show(P.yearly, "Pro yearly", "/ year")}${on && P.offer_label ? ` · “${esc(P.offer_label)}”` : ""}`;
 }

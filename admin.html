@@ -9,8 +9,8 @@
   <meta name="robots" content="noindex, nofollow" />
   <title>Admin — Discharge AI</title>
   <meta name="theme-color" content="#ffffff" />
-  <link rel="stylesheet" href="styles.css?v=49" />
-  <link rel="stylesheet" href="admin.css?v=49" />
+  <link rel="stylesheet" href="styles.css?v=50" />
+  <link rel="stylesheet" href="admin.css?v=50" />
 </head>
 <body>
   <header class="topbar">
@@ -103,16 +103,19 @@
             <label>Regular price<input id="p_pro100_list" type="number" min="1" inputmode="numeric" /></label>
             <label>Offer price<input id="p_pro100_price" type="number" min="0" inputmode="numeric" /></label>
             <label>Patients / month<input id="p_pro100_limit" type="number" min="1" inputmode="numeric" /></label>
+            <label>Price outside India (US$)<input id="p_pro100_usd" type="number" min="0" step="0.5" inputmode="decimal" /></label>
             <label class="chk"><input id="p_pro100_enabled" type="checkbox" /> On sale</label></div></fieldset>
           <fieldset><legend>Pro 300 (monthly)</legend><div class="grid">
             <label>Regular price<input id="p_monthly_list" type="number" min="1" inputmode="numeric" /></label>
             <label>Offer price<input id="p_monthly_price" type="number" min="0" inputmode="numeric" /></label>
             <label>Patients / month<input id="p_monthly_limit" type="number" min="1" inputmode="numeric" /></label>
+            <label>Price outside India (US$)<input id="p_monthly_usd" type="number" min="0" step="0.5" inputmode="decimal" /></label>
             <label class="chk"><input id="p_monthly_enabled" type="checkbox" /> On sale</label></div></fieldset>
           <fieldset><legend>Pro yearly</legend><div class="grid">
             <label>Regular price<input id="p_yearly_list" type="number" min="1" inputmode="numeric" /></label>
             <label>Offer price<input id="p_yearly_price" type="number" min="0" inputmode="numeric" /></label>
             <label>Patients / month<input id="p_yearly_limit" type="number" min="1" inputmode="numeric" /></label>
+            <label>Price outside India (US$)<input id="p_yearly_usd" type="number" min="0" step="0.5" inputmode="decimal" /></label>
             <label class="chk"><input id="p_yearly_enabled" type="checkbox" /> On sale (off = "Coming soon")</label></div></fieldset>
         </div>
         <div class="grid">
@@ -129,6 +132,6 @@
   <div id="busy" class="busy" hidden><div class="spinner"></div><p id="busyText">Loading…</p></div>
   <div id="toast" class="toast" hidden></div>
 
-  <script type="module" src="admin.js?v=49"></script>
+  <script type="module" src="admin.js?v=50"></script>
 </body>
 </html>

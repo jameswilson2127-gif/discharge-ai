@@ -12,6 +12,24 @@ const CORS = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "content-type": "application/json" } });
 
+// Countries where the service is not offered yet (strict health-data laws: US, UK, EU/EEA,
+// Switzerland, Canada, Australia). The country comes from Cloudflare's IP lookup.
+const BLOCKED = new Set(("US PR GU VI AS MP UM GB GG JE IM AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE " +
+  "IS LI NO CH CA AU GF GP MQ RE YT MF").split(" "));
+const ipCountry = (req: Request) => (req.headers.get("cf-ipcountry") ?? "").toUpperCase();
+const regionBlocked = (req: Request) => BLOCKED.has(ipCountry(req));
+const REGION_MSG = "Discharge AI is not available in your country yet. Coming soon.";
+// Where the doctor works: the country the app sends (detected from their connection), else the
+// server's own IP lookup, else India. Shapes the AI's wording, units and which ID numbers to hide.
+const SOUTH_ASIA = new Set(["IN", "NP", "BD", "LK", "PK", "BT", "MV"]);
+function placeOf(req: Request, body: any) {
+  const pick = (c: string) => (/^[A-Z]{2}$/.test(c) && !BLOCKED.has(c) ? c : "");
+  const code = pick(String(body?.country ?? "").toUpperCase()) || pick(ipCountry(req)) || "IN";
+  let name = code;
+  try { name = new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code; } catch { /* keep code */ }
+  return { code, name, southAsia: SOUTH_ASIA.has(code) };
+}
+
 function serviceHeaders() {
   const key = env("SUPABASE_SERVICE_ROLE_KEY");
   const h: Record<string, string> = { apikey: key, "content-type": "application/json" };
@@ -86,6 +104,10 @@ const ID_PATTERNS: [RegExp, string][] = [
   [/\b\d{2}-\d{4}-\d{4}-\d{4}\b/g, "[ID removed]"],                 // ABHA number
   [/\b\d{4}[ -]\d{4}[ -]\d{4}\b/g, "[ID removed]"],                  // Aadhaar (spaced)
   [/(?:\+91[ -]?|\b0)?\b[6-9]\d{4}[ -]?\d{5}\b/g, "[phone removed]"],  // Indian mobile
+  [/\b784[- ]?\d{4}[- ]?\d{7}[- ]?\d\b/g, "[ID removed]"],             // Emirates ID
+  [/\b\d{9}[VvXx]\b/g, "[ID removed]"],                                   // Sri Lanka NIC (old)
+  [/\+\d{1,3}[ -]?\(?\d{1,4}\)?(?:[ -]?\d{2,4}){2,4}\b/g, "[phone removed]"], // any number with +country code
+  [/\b0[5-9]\d{1,2}[ -]\d{3}[ -]?\d{3,4}\b/g, "[phone removed]"],                // spaced local mobiles (Gulf 05x, Africa 07x/08x/09x)
   [/\b\d{10,}\b/g, "[number removed]"],                                // any long ID-like run
   [/[\w.+-]+@[\w-]+\.[\w.]+/g, "[email removed]"],
 ];
@@ -279,10 +301,15 @@ async function handle(req: Request): Promise<Response> {
 
   const user = await getUser(req);
   if (!user) return json({ error: "Please sign in again." }, 401);
+  if (regionBlocked(req)) return json({ error: REGION_MSG, code: "region" }, 451);
   if (!(await termsAccepted(user.id))) return json({ error: "Please accept the Terms of Use to continue.", code: "terms" }, 428);
 
-  let payload: { case?: Record<string, unknown>; options?: Record<string, string>; template?: unknown; case_id?: string; length?: string; background?: boolean; allow_paid?: boolean };
+  let payload: { case?: Record<string, unknown>; options?: Record<string, string>; template?: unknown; case_id?: string; length?: string; background?: boolean; allow_paid?: boolean; country?: string };
   try { payload = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
+  const place = placeOf(req, payload);
+  const system = place.code === "IN" ? SYSTEM
+    : SYSTEM.replace("for an Indian teaching hospital", `for a teaching hospital in ${place.name}`)
+      + `\n\nLOCAL CONVENTIONS (${place.name}): keep every unit and date exactly as in the case data (dates marked "(Hijri)" stay as written). Use wording a senior doctor in ${place.name} would use; British English spelling.`;
   const length = ["concise", "standard", "detailed"].includes(String(payload?.length)) ? String(payload.length) : "standard";
   // Random per-patient id that links this discharge's AI calls for cost reporting. Contains no patient data.
   const caseId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(payload?.case_id ?? "")) ? String(payload.case_id) : null;
@@ -398,7 +425,7 @@ async function handle(req: Request): Promise<Response> {
       thinkingLevel: length === "detailed" ? env("GENERATE_THINKING_LEVEL_DETAILED", "low") : env("GENERATE_THINKING_LEVEL", "minimal"),
     };
     const main = callGemini({
-      system: SYSTEM,
+      system,
       parts: [{ text: `${ctx}\n\nVERIFIED CASE DATA (JSON):\n${caseText}` }],
       schema: { type: "OBJECT", properties, required },
       maxTokens: Number(env("GENERATE_MAX_TOKENS", length === "detailed" ? "32000" : "16000")),
@@ -409,7 +436,7 @@ async function handle(req: Request): Promise<Response> {
       const first = days[0]?.date || `note ${i + 1}`, last = days[days.length - 1]?.date || "";
       const words = days.reduce((n, d) => n + String(d?.note ?? "").split(/\s+/).filter(Boolean).length, 0);
       return callGemini({
-        system: SYSTEM,
+        system,
         parts: [{ text: `TASK: write ONLY part ${i + 1} of ${chunks.length} of the day-by-day HOSPITAL COURSE, covering these ${days.length} dated notes (${first}${last && last !== first ? ` to ${last}` : ""}). The admission story, the earlier and later days, and the end-of-stay paragraph are written separately, so do not write them. ${i === 0 ? "Begin with the first of these days (e.g. \"On day 1 of admission…\" or \"On [date]…\")." : "Continue the story naturally from the previous days (e.g. \"On [date]…\", \"Subsequently…\")."} One paragraph per day (join days only when nothing changed), with everything documented for each day: status, vitals, examination, results with values and trends against earlier values, every drug started, stopped or changed with dose and why, procedures, consults, complications. Aim for about ${Math.max(days.length * 90, Math.round(words * 0.9))}–${Math.max(days.length * 160, Math.round(words * 1.4))} words; shorter only where a note is genuinely brief. Formal past-tense prose, no headings, paragraphs separated by a blank line. Use only the case data.\n\nYOUR DAYS (daily_progress):\n${JSON.stringify(scrub(days))}\n\nFULL VERIFIED CASE DATA (JSON, for context and trends):\n${caseText}` }],
         schema: { type: "OBJECT", properties: { course: S }, required: ["course"] },
         maxTokens: 16000, ...thinking,

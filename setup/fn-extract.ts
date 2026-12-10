@@ -13,6 +13,24 @@ const CORS = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "content-type": "application/json" } });
 
+// Countries where the service is not offered yet (strict health-data laws: US, UK, EU/EEA,
+// Switzerland, Canada, Australia). The country comes from Cloudflare's IP lookup.
+const BLOCKED = new Set(("US PR GU VI AS MP UM GB GG JE IM AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE " +
+  "IS LI NO CH CA AU GF GP MQ RE YT MF").split(" "));
+const ipCountry = (req: Request) => (req.headers.get("cf-ipcountry") ?? "").toUpperCase();
+const regionBlocked = (req: Request) => BLOCKED.has(ipCountry(req));
+const REGION_MSG = "Discharge AI is not available in your country yet. Coming soon.";
+// Where the doctor works: the country the app sends (detected from their connection), else the
+// server's own IP lookup, else India. Shapes the AI's wording, units and which ID numbers to hide.
+const SOUTH_ASIA = new Set(["IN", "NP", "BD", "LK", "PK", "BT", "MV"]);
+function placeOf(req: Request, body: any) {
+  const pick = (c: string) => (/^[A-Z]{2}$/.test(c) && !BLOCKED.has(c) ? c : "");
+  const code = pick(String(body?.country ?? "").toUpperCase()) || pick(ipCountry(req)) || "IN";
+  let name = code;
+  try { name = new Intl.DisplayNames(["en"], { type: "region" }).of(code) ?? code; } catch { /* keep code */ }
+  return { code, name, southAsia: SOUTH_ASIA.has(code) };
+}
+
 const MAX_IMAGES = 30;
 const LONG_FILE = 15; // 15+ pages are always read as Detailed
 const MAX_IMAGE_B64 = 3_000_000; // ~2.2 MB per image after client compression
@@ -102,6 +120,10 @@ const ID_PATTERNS: [RegExp, string][] = [
   [/\b\d{2}-\d{4}-\d{4}-\d{4}\b/g, "[ID removed]"],                 // ABHA number
   [/\b\d{4}[ -]\d{4}[ -]\d{4}\b/g, "[ID removed]"],                  // Aadhaar (spaced)
   [/(?:\+91[ -]?|\b0)?\b[6-9]\d{4}[ -]?\d{5}\b/g, "[phone removed]"],  // Indian mobile
+  [/\b784[- ]?\d{4}[- ]?\d{7}[- ]?\d\b/g, "[ID removed]"],             // Emirates ID
+  [/\b\d{9}[VvXx]\b/g, "[ID removed]"],                                   // Sri Lanka NIC (old)
+  [/\+\d{1,3}[ -]?\(?\d{1,4}\)?(?:[ -]?\d{2,4}){2,4}\b/g, "[phone removed]"], // any number with +country code
+  [/\b0[5-9]\d{1,2}[ -]\d{3}[ -]?\d{3,4}\b/g, "[phone removed]"],                // spaced local mobiles (Gulf 05x, Africa 07x/08x/09x)
   [/\b\d{10,}\b/g, "[number removed]"],                                // any long ID-like run
   [/[\w.+-]+@[\w-]+\.[\w.]+/g, "[email removed]"],
 ];
@@ -223,9 +245,9 @@ STRICT RULES
 0. "case_story" FIRST: before filling other fields, write case_story — a faithful, complete transcription in prose of the whole case IN DATE ORDER: the original illness and every past treatment line (regimen names, number of cycles with dates, surgeries with dates, radiotherapy), every relapse/progression and its investigations (PET-CT, biopsy, marrow, with findings and values), complications and how they were treated, and then this admission day by day (complaints, vitals, results, every drug with dose/route/frequency/duration, procedures, operations with their findings, post-operative days, consults), ending with the discharge orders. Use only what is written; keep every date, number, dose and drug name exactly; keep route/form exactly (eye drops/eye ointment are NOT oral drugs). Keep specialty details exactly as written: chemotherapy regimen with cycle/day number, height, weight, BSA and each drug dose (mg and mg/m²); dialysis sessions, access and UF; NIV/ventilator settings and every ABG; GCS, power grading, NIHSS/mRS; CAG/PCI findings with stent sizes and LVEF; endoscopy findings with EVL bands; paracentesis volumes. Mark unclear readings with [?]. Length per DETAIL LEVEL, but never omit a dated event, a drug or a result.
 1. Never invent, infer or "correct" values. If something is not written, leave the field empty.
 2. If a word, number, drug name or dose is hard to read, write your best reading followed by " [?]" AND add an entry to "unclear_items". Doses, drug names, dates and lab values matter most.
-3. Keep standard medical abbreviations as written (TDS, BD, OD, HS, SOS, STAT, IV, IM, PO, Inj, Tab, Neb, s/p, k/c/o, etc.). Indian brand names are fine (e.g. Levera, Pantop, Emset, Duolin, Budecort).
+3. Keep standard medical abbreviations as written (TDS, BD, OD, HS, SOS, STAT, IV, IM, PO, Inj, Tab, Neb, s/p, k/c/o, etc.). Local brand names are fine (e.g. Levera, Pantop, Emset, Duolin, Budecort).
 4. Dates as DD/MM/YYYY when the year is known, otherwise as written.
-5. PRIVACY: Do NOT transcribe any identifier anywhere: the patient's name, relatives'/attendants' names, address, phone number, e-mail, UHID, IPD/CR/MRD/registration number, bed or ward number, Aadhaar, ABHA, PM-JAY/insurance ID, or photographs of faces. Ignore them even if clearly visible. Age and sex are allowed. Refer to the person only as "the patient".
+5. PRIVACY: Do NOT transcribe any identifier anywhere: the patient's name, relatives'/attendants' names, address, phone number, e-mail, UHID, IPD/CR/MRD/file/registration number, bed or ward number, Aadhaar, ABHA, PM-JAY/insurance ID, national ID card number (e.g. Emirates ID, Iqama/residence permit, CNIC, NIC, NIN), passport number, or photographs of faces. Ignore them even if clearly visible. Age and sex are allowed. Refer to the person only as "the patient".
 6. Medications: one row per distinct drug order, including additives (e.g. "KCl 10 mEq/L in RL"). If a dose was changed, make a separate row for each regimen with dates in "dates". Put the dosage form in "form" (INJ, TAB, CAP, SYP, NEB, INH, IVF, OINT, DROPS, SACHET, other). "on_discharge" is true if the drug appears in a discharge/advice list, OR in the "Adv"/"Ad"/"c/w" orders of the LAST dated note(s) of a patient who is improving, sent home or reviewed in OPD, OR it is a course prescribed for a fixed duration ("x 5 days", "for 2 days", "SOS") that continues after discharge, OR it is an eye/ear drop or local treatment advised by a specialist to continue; false for drugs that were withheld or stopped, for chemotherapy given in hospital, and for one-time (STAT) doses. When a drug is crossed out and rewritten (e.g. "150" crossed, "160" written), use the un-crossed value.
 7. Investigations: one row per numeric test result with its date and unit if written; add the conventional unit only when the test has one standard unit (Hb g/dL; urea, creatinine, bilirubin mg/dL; Na, K, Cl mmol/L; SGOT, SGPT, ALP U/L; total protein, albumin, globulin g/dL; ESR mm/hr; TLC and platelets ×10³/µL when written with "K"). Specialised or descriptive results — bone marrow, flow cytometry (list EVERY marker and whether positive/negative), serum free light chains with ratio, SPEP/immunofixation, MRD, PET-CT, CT/MRI/USG, biopsy, cultures, echo — go in "imaging_and_other_tests" with their own dates and the full finding. Include reports from BEFORE this admission (outside/referral/previous reports, old discharge cards) with their own report dates — never re-date them to the admission. Put abnormal flag "H" or "L" only if printed or obvious from the printed reference range; otherwise "".
 8. Daily progress: one row per dated note (if a day has several notes, e.g. morning/evening/night, keep them in that day's row in time order). Transcribe faithfully and in DETAIL, keeping every number. Cover whatever is written of: complaints/symptoms; vitals (BP, PR, RR, SpO2 with O2 support, temperature, GCS, RBS); intake/output and urine output; examination findings by system; investigations reported or reviewed that day with values; treatment changes (drugs started, stopped or dose changed, by name; fluids, oxygen, transfusions); procedures; specialist opinions and their advice; the plan. Length per day: see DETAIL LEVEL at the end. Do not shorten to a vague summary such as "patient stable".
@@ -383,10 +405,20 @@ async function handle(req: Request): Promise<Response> {
 
   const user = await getUser(req);
   if (!user) return json({ error: "Please sign in again." }, 401);
+  if (regionBlocked(req)) return json({ error: REGION_MSG, code: "region" }, 451);
   if (!(await termsAccepted(user.id))) return json({ error: "Please accept the Terms of Use to continue.", code: "terms" }, 428);
 
-  let payload: { images?: { mime: string; data: string; kind: string }[]; case_id?: string; length?: string };
+  let payload: { images?: { mime: string; data: string; kind: string }[]; case_id?: string; length?: string; country?: string };
   try { payload = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
+  const place = placeOf(req, payload);
+  let system = SYSTEM;
+  if (place.code !== "IN") {
+    system = system
+      .replace("an Indian government teaching hospital", `a teaching hospital in ${place.name}`)
+      .replace("HOW INDIAN WARD NOTES ARE WRITTEN (read them this way)", "HOW WARD NOTES ARE OFTEN WRITTEN (South Asian style, common wherever doctors trained in South Asia work; read local abbreviations the same way)");
+    system += `\n\nLOCAL CONVENTIONS (${place.name})\n- Dates are usually written day first (DD/MM/YYYY). A date written in the Hijri calendar is copied as written followed by "(Hijri)"; never convert it.`
+      + (place.southAsia ? "" : "\n- Units: copy every unit exactly as written and never add a unit that is not written (SI units such as mmol/L, µmol/L and g/L are common here). This overrides rule 7's conventional units.");
+  }
   // Summary length chosen on step 1. Detailed reads more carefully and counts as 2 patients.
   let length = ["concise", "standard", "detailed"].includes(String(payload?.length)) ? String(payload.length) : "standard";
   // Random per-patient id that links this discharge's AI calls for cost reporting. Contains no patient data.
@@ -472,7 +504,7 @@ async function handle(req: Request): Promise<Response> {
     return parts;
   };
   const read = (parts: unknown[]) => callGemini({
-    system: SYSTEM + DETAIL_RULES[length], parts, schema: SCHEMA,
+    system: system + DETAIL_RULES[length], parts, schema: SCHEMA,
     maxTokens: Number(env("EXTRACT_MAX_TOKENS", length === "detailed" ? "60000" : "32000")),
     // Detailed reads think harder (more tokens, more careful reading of every page).
     thinkingBudget: Number(env(`EXTRACT_THINKING_BUDGET_${length.toUpperCase()}`, length === "detailed" ? "8192" : "1024")),

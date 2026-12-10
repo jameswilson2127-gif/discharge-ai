@@ -32,7 +32,7 @@ export const CONFIG = {
   // Bump this (and the TERMS_VERSION secret on Supabase) whenever you change the Terms/Privacy text;
   // every user must then accept again before they can use the AI.
   TERMS_VERSION: 1,
-  TERMS_UPDATED: "19 November 2026",
+  TERMS_UPDATED: "10 December 2026",
   // How long an unfinished case may stay in this browser tab before it is wiped automatically.
   CASE_TTL_MINUTES: 120,
 

@@ -1,8 +1,8 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { CONFIG } from "./config.js?v=49";
-import { DEFAULT_TEMPLATE, BUILTIN_TEMPLATES, isBuiltin, builtinById, suggestBuiltin, KINDS, buildDoc, normaliseTemplate, esc, setFactSource } from "./doc.js?v=49";
-import { buildChronology } from "./chrono.js?v=49";
-import { labPanel, consistencyIssues } from "./checks.js?v=49";
+import { CONFIG } from "./config.js?v=50";
+import { DEFAULT_TEMPLATE, BUILTIN_TEMPLATES, isBuiltin, builtinById, suggestBuiltin, KINDS, buildDoc, normaliseTemplate, esc, setFactSource } from "./doc.js?v=50";
+import { buildChronology } from "./chrono.js?v=50";
+import { labPanel, consistencyIssues } from "./checks.js?v=50";
 
 /* ============================================================
    Setup & helpers
@@ -163,6 +163,7 @@ async function loadProfile() {
   if (!error) profile = data;
   profileLoaded = true;
   await saveSource();
+  saveCountry();
   claimReferral();
   renderAccount();
   renderGate();
@@ -208,6 +209,46 @@ function renderAccount() {
         <button data-menu="delete" class="danger">Delete account</button>
       </div>
     </div>`;
+}
+
+/* ============================================================
+   Country: India and selected countries only. Not offered yet where health-data laws need extra
+   approvals (US, UK, EU/EEA, Switzerland, Canada, Australia). The country comes from Cloudflare's
+   IP lookup via the "geo" function (time zone as a fallback); the servers check again on every request.
+   ============================================================ */
+const REGION_BLOCKED = new Set(("US PR GU VI AS MP UM GB GG JE IM AT BE BG HR CY CZ DK EE FI FR DE GR HU IE IT LV LT LU MT NL PL PT RO SK SI ES SE " +
+  "IS LI NO CH CA AU GF GP MQ RE YT MF").split(" "));
+const TZ_COUNTRY = { "Asia/Kolkata": "IN", "Asia/Calcutta": "IN", "Asia/Kathmandu": "NP", "Asia/Katmandu": "NP", "Asia/Dhaka": "BD",
+  "Asia/Colombo": "LK", "Asia/Thimphu": "BT", "Indian/Maldives": "MV", "Asia/Dubai": "AE", "Asia/Riyadh": "SA", "Asia/Qatar": "QA",
+  "Asia/Bahrain": "BH", "Asia/Kuwait": "KW", "Asia/Muscat": "OM", "Africa/Lagos": "NG", "Africa/Nairobi": "KE", "Africa/Accra": "GH",
+  "Africa/Dar_es_Salaam": "TZ", "Africa/Kampala": "UG", "Africa/Johannesburg": "ZA", "Asia/Singapore": "SG", "Asia/Kuala_Lumpur": "MY" };
+let country = "";
+async function detectCountry() {
+  try {
+    const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 3500);
+    const r = await fetch(`${CONFIG.SUPABASE_URL}/functions/v1/geo`, { headers: { apikey: CONFIG.SUPABASE_ANON_KEY }, cache: "no-store", signal: ctl.signal });
+    clearTimeout(t);
+    const c = String((await r.json())?.country || "");
+    if (/^[A-Z]{2}$/.test(c)) country = c;
+  } catch { /* offline or blocked: fall back to the time zone */ }
+  if (!country) { try { country = TZ_COUNTRY[Intl.DateTimeFormat().resolvedOptions().timeZone] || ""; } catch { /* ignore */ } }
+  return country;
+}
+const isIndia = () => !country || country === "IN";
+function showRegionBlock() {
+  if (document.getElementById("regionBlock")) return;
+  const d = document.createElement("div");
+  d.id = "regionBlock"; d.className = "region-block";
+  d.innerHTML = `<div class="region-card"><div class="region-logo">Dx</div>
+    <h1>Not available in your country yet</h1>
+    <p>Discharge AI isn't available in your country yet. Coming soon!</p>
+    <p class="muted">Questions? <a href="mailto:${esc(CONFIG.CONTACT_EMAIL || "")}">${esc(CONFIG.CONTACT_EMAIL || "")}</a></p></div>`;
+  document.body.appendChild(d);
+  document.body.classList.add("region-blocked");
+}
+async function saveCountry() {
+  if (!profile || profile.country || !country) return;
+  try { const { error } = await sb.rpc("set_country", { p_country: country }); if (!error) profile.country = country; } catch { /* next time */ }
 }
 
 async function saveSource() {
@@ -403,7 +444,7 @@ async function api(fn, body, { quiet = false } = {}) {
 async function apiOnce(fn, body) {
   const { data: s } = await sb.auth.getSession();
   if (!s.session) throw Object.assign(new Error("Please sign in again."), { status: 401 });
-  const payload = JSON.stringify(body);
+  const payload = JSON.stringify(country ? { ...body, country } : body);
   const send = async () => {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), API_TIMEOUT[fn] || 90000);
@@ -431,6 +472,7 @@ async function apiOnce(fn, body) {
   }
   let out = {};
   try { out = await r.json(); } catch { /* non-JSON */ }
+  if (r.status === 451 && out.code === "region") showRegionBlock();
   if (!r.ok) throw Object.assign(new Error(out.error || `Request failed (${r.status})`), { status: r.status, busy: out.code === "busy", code: out.code, quota: out.quota });
   return out;
 }
@@ -490,8 +532,8 @@ async function choosePlan(planId) {
       description: plan ? `Pro ${plan.name.toLowerCase()}: ${r.days} days` : "Pro",
       prefill: { email: session?.user?.email || "" },
       theme: { color: "#0f4c4a" },
-      // Show UPI first (most Indian users pay this way); other methods stay available.
-      config: { display: { blocks: { upi: { name: "Pay with UPI", instruments: [{ method: "upi" }] } }, sequence: ["block.upi"], preferences: { show_default_blocks: true } } },
+      // India: show UPI first (most Indian users pay this way); other methods stay available.
+      ...(r.currency && r.currency !== "INR" ? {} : { config: { display: { blocks: { upi: { name: "Pay with UPI", instruments: [{ method: "upi" }] } }, sequence: ["block.upi"], preferences: { show_default_blocks: true } } } }),
       handler: async (resp) => {
         busy("Activating Pro");
         try {
@@ -1758,7 +1800,7 @@ function activityPayments(d) {
   const names = { pro100: "Pro 100", monthly: "Pro 300", yearly: "Pro yearly", manual: "Pro" };
   const rows = d.payments.map((p) => {
     const days = p.days || (p.plan === "yearly" ? 365 : 30);
-    return `<li><div class="act-row"><span class="act-name">${esc(names[p.plan] || "Pro")}</span><span class="act-used">₹${(Number(p.amount_paise) / 100).toLocaleString("en-IN")}</span></div>
+    return `<li><div class="act-row"><span class="act-name">${esc(names[p.plan] || "Pro")}</span><span class="act-used">${p.currency && p.currency !== "INR" ? usdFmt(Number(p.amount_minor) / 100) : `₹${(Number(p.amount_paise) / 100).toLocaleString("en-IN")}`}</span></div>
       <small>${esc(new Date(p.at).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }))} · ${days} days · one-time payment</small></li>`;
   }).join("");
   return `<ul class="act-list">${rows}</ul>`;
@@ -1932,7 +1974,7 @@ function renderLanding() {
   $("#contactLink").href = `mailto:${CONFIG.CONTACT_EMAIL || ""}`;
   const plans = plansView();
   const freeCard = `<div class="price-card">
-      <h3>Free</h3><div class="price">₹0</div><p class="pnote">To try it out</p>
+      <h3>Free</h3><div class="price">${isIndia() ? "₹0" : "$0"}</div><p class="pnote">To try it out</p>
       <ul><li>${free} patients a month</li><li>Built-in General Medicine format</li><li>All privacy safeguards</li></ul>
       <button class="btn big" data-signin>Start free</button></div>`;
   const pro = plans.map((p) => `<div class="price-card ${p.best && p.enabled ? "best" : ""} ${p.enabled ? "" : "soon"}">
@@ -1957,6 +1999,7 @@ function applyLimits(lim) {
    regular price crossed out while an offer runs. A plan switched off in admin shows as "Coming soon".
    Falls back to config.js if prices haven't loaded yet. */
 const inr = (n) => "₹" + Math.round(n).toLocaleString("en-IN");
+const usdFmt = (n) => "$" + (Math.round(n * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2 });
 const PLAN_IDS = ["pro100", "monthly", "yearly"];
 /** Monthly patient limit for the signed-in Pro user's plan. */
 function proLimit() {
@@ -1965,15 +2008,25 @@ function proLimit() {
 }
 function plansView() {
   const P = CONFIG.PRICING;
-  if (!P) return (CONFIG.PLANS || []).map((p) => ({ ...p, priceHtml: esc(p.price), label: "", enabled: true }));
+  if (!P) return isIndia() ? (CONFIG.PLANS || []).map((p) => ({ ...p, priceHtml: esc(p.price), label: "", enabled: true })) : [];
   const today = new Date().toISOString().slice(0, 10);
   const offerOn = !P.offer_ends || today <= P.offer_ends;
   const out = [];
   for (const id of PLAN_IDS) {
     const x = P[id];
     if (!x) continue;
-    const price = offerOn && Number(x.price) > 0 ? Number(x.price) : Number(x.list || x.price || 0);
+    let price = offerOn && Number(x.price) > 0 ? Number(x.price) : Number(x.list || x.price || 0);
     if (!price) continue;
+    if (!isIndia()) {
+      // Outside India: one dollar price, no struck-out offer. Plans without a dollar price are not sold.
+      const usd = Number(x.usd) || 0;
+      if (!usd) continue;
+      const limit = Number(x.limit) || 300, yearly = id === "yearly";
+      out.push({ id, limit, enabled: x.enabled !== false, best: id === "monthly", name: yearly ? "Pro yearly" : `Pro ${limit}`,
+        per: yearly ? "/ year" : "/ month", price: usdFmt(usd), list: "", priceHtml: usdFmt(usd), label: "",
+        note: yearly ? `${limit} patients a month` : `${limit} patients a month · 30 days, one-time card payment` });
+      continue;
+    }
     const list = Number(x.list) || 0, struck = offerOn && list > price;
     const limit = Number(x.limit) || 300, yearly = id === "yearly";
     out.push({
@@ -2168,7 +2221,7 @@ function bind() {
       return { head: rows[0] || [], rows: rows.slice(1) };
     });
     try {
-      const { invPdf } = await import("./invpdf.js?v=49");
+      const { invPdf } = await import("./invpdf.js?v=50");
       const blob = invPdf({ title: "INVESTIGATIONS", subtitle: txt($(".dept", doc)), patient, tables });
       const name = (state.patient.name || "").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "_");
       const a = document.createElement("a");
@@ -2236,6 +2289,11 @@ function bind() {
 }
 
 async function init() {
+  // Country check runs alongside start-up so the page isn't delayed; prices switch to $ when it answers.
+  detectCountry().then((c) => {
+    if (REGION_BLOCKED.has(c)) return showRegionBlock();
+    if (c && c !== "IN") { try { renderLanding(); renderAccount(); } catch { /* not ready yet */ } }
+  });
   bind();
   restoreCase();
   fillPatientForm();

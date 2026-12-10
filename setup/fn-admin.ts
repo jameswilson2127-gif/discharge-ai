@@ -67,7 +67,10 @@ export function cleanPricing(p: any, old: any = {}): Record<string, unknown> | n
     if (list < 1 || list > 100000) return `${k}: regular price must be ₹1–₹1,00,000`;
     if (price < 0 || price > list) return `${k}: offer price must be empty or not more than the regular price`;
     if (limit < 1 || limit > 100000) return `${k}: patients / month must be 1–100000`;
-    out[k] = { list, price, days, limit, enabled: src.enabled !== false };
+    // Price for doctors outside India, in US dollars (0 = not sold outside India).
+    const usd = Math.round((Number(src.usd) || 0) * 100) / 100;
+    if (usd < 0 || usd > 1000) return `${k}: price outside India must be $0–$1000`;
+    out[k] = { list, price, days, limit, enabled: src.enabled !== false, ...(usd > 0 ? { usd } : {}) };
   }
   const label = String(p.offer_label ?? "").trim().slice(0, 30);
   const ends = p.offer_ends ? String(p.offer_ends) : null;
