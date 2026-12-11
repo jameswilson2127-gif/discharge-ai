@@ -417,8 +417,9 @@ export function setFactSource(text) {
 const UNV = (m) => `<mark class="unv" title="Not found in the reviewed data — check this">${m}</mark>`;
 function factCheck(html) {
   if (!FACTS) return html;
-  // Work only on text outside tags.
-  return html.replace(/(<[^>]+>)|([^<]+)/g, (all, tag, text) => {
+  // Work only on text outside tags, and never inside an HTML entity such as &#39; (an apostrophe):
+  // marking the "39" in it would break the entity and show "&#39;" in the summary.
+  return html.replace(/(<[^>]+>|&#?[0-9a-zA-Z]+;)|([^<&]+|&)/g, (all, tag, text) => {
     if (tag) return tag;
     return text.replace(/\b(\d{1,2})\s*[/.-]\s*(\d{1,2})(?:\s*[/.-]\s*(\d{2,4}))?(?!\d)|\b\d+(?:[.,]\d+)*\b/g, (m, d, mo) => {
       if (d !== undefined) return FACTS.dates.has(`${+d}-${+mo}`) ? m : UNV(m);
