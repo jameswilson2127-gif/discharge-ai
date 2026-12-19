@@ -4,6 +4,23 @@
 
 const DAY = 86400000;
 
+/** Time of day written with a date ("20/11 8pm", "06:10 PM", "2230 hrs"), in minutes, or null.
+ *  A bare "12.11" is a date, not a time, so the dot form needs am/pm. */
+export function parseTime(s) {
+  const t = String(s || "").replace(/\b\d{1,2}\s*[/\-.]\s*\d{1,2}(?:\s*[/\-.]\s*\d{2,4})?(?!\d)/, " ");
+  let m = t.match(/\b([01]?\d|2[0-3])\s*:\s*([0-5]\d)\s*(am|pm|a\.m\.|p\.m\.)?/i)
+    || t.match(/\b(0?[1-9]|1[0-2])\.([0-5]\d)\s*(am|pm|a\.m\.|p\.m\.)/i);
+  let h, min;
+  if (m) { h = +m[1]; min = +m[2]; }
+  else if ((m = t.match(/\b(0?[1-9]|1[0-2])\s*(am|pm|a\.m\.|p\.m\.)/i))) { h = +m[1]; min = 0; m = [m[0], m[1], "0", m[2]]; }
+  else if ((m = t.match(/\b([01]\d|2[0-3])([0-5]\d)\s*hrs?\b/i))) { h = +m[1]; min = +m[2]; m = null; }
+  else return null;
+  const ap = m && m[3] ? m[3].toLowerCase()[0] : "";
+  if (ap === "p" && h < 12) h += 12;
+  if (ap === "a" && h === 12) h = 0;
+  return h * 60 + min;
+}
+
 /** Parse a written date relative to a reference (usually the admission date).
  *  Handles DD/MM/YYYY, DD-MM-YY, DD.MM, "12/11 8pm", and bare years like 2019. */
 export function parseDate(s, ref) {
@@ -67,20 +84,24 @@ export function buildChronology(d) {
   const items = [];
   const undatedPast = [];
   const undated = [];
-  const add = (p, kind, text) => {
+  // Admission day at midnight, so anything written later that day still counts as during the stay.
+  if (adm) adm = new Date(adm.getFullYear(), adm.getMonth(), adm.getDate());
+  const add = (p, kind, text, when = "") => {
     if (!text) return;
     if (!p) { (kind === "past" ? undatedPast : undated).push(text); return; }
-    items.push({ date: p.date, approx: p.approx, kind, text });
+    // Time of day from the written date, else from the start of the entry ("at 10 pm, seizure…").
+    const time = p.approx ? null : parseTime(when) ?? parseTime(String(text).slice(0, 40));
+    items.push({ date: p.date, approx: p.approx, kind, text, time });
   };
 
   for (const r of past) add(parseDate(r.when, adm), "past", [r.when, r.detail].filter(Boolean).join(": "));
   if (adm) add({ date: adm, approx: false }, "admission",
     `Admitted${(d.chief_complaints || []).length ? ` with ${d.chief_complaints.join(", ")}` : ""}`);
-  for (const r of progress) add(parseDate(r.date, adm), "progress", r.note);
-  for (const r of events) add(parseDate(r.date, adm), "event", r.description);
+  for (const r of progress) add(parseDate(r.date, adm), "progress", r.note, r.date);
+  for (const r of events) add(parseDate(r.date, adm), "event", r.description, r.date);
   for (const r of d.operations || []) add(parseDate(r.date, adm), "operation",
-    [r.procedure, r.anaesthesia && `under ${r.anaesthesia} anaesthesia`.replace(/anaesthesia anaesthesia/i, "anaesthesia"), r.details].filter(Boolean).join(" — "));
-  for (const r of img) add(parseDate(r.date, adm), "imaging", [r.test, r.finding].filter(Boolean).join(": "));
+    [r.procedure, r.anaesthesia && `under ${r.anaesthesia} anaesthesia`.replace(/anaesthesia anaesthesia/i, "anaesthesia"), r.details].filter(Boolean).join(" — "), r.date);
+  for (const r of img) add(parseDate(r.date, adm), "imaging", [r.test, r.finding].filter(Boolean).join(": "), r.date);
 
   // Labs: one line per date.
   const labsByDay = new Map();
@@ -94,7 +115,11 @@ export function buildChronology(d) {
   }
   for (const { p, vals } of labsByDay.values()) items.push({ date: p.date, approx: p.approx, kind: "labs", text: vals.join("; ") });
 
-  items.sort((a, b) => a.date - b.date || ORDER[a.kind] - ORDER[b.kind]);
+  // Date first; on the same day, by the written time when both have one, else in the usual order
+  // (admission, operation, progress note, event, labs, imaging). Page order never matters.
+  items.sort((a, b) => a.date - b.date
+    || (a.time != null && b.time != null ? a.time - b.time : 0)
+    || ORDER[a.kind] - ORDER[b.kind]);
 
   const entries = items.map((it) => {
     let phase, label;
@@ -102,7 +127,8 @@ export function buildChronology(d) {
     else if (adm) { phase = "stay"; label = `Day ${Math.floor((it.date - adm) / DAY) + 1} — ${fmt(it.date)}`; }
     else { phase = "stay"; label = fmtA(it.date, it.approx); }
     const tag = { past: "Past history", admission: "Admission", operation: "Operation / procedure", progress: "Progress", event: "Event", labs: "Investigations", imaging: "Imaging / tests" }[it.kind];
-    return { when: it.date.getTime(), label, phase, kind: it.kind, text: `${tag}: ${it.text}` };
+    const hhmm = it.time != null ? ` (${String(Math.floor(it.time / 60)).padStart(2, "0")}:${String(it.time % 60).padStart(2, "0")})` : "";
+    return { when: it.date.getTime() + (it.time ?? 0) * 60000, label, phase, kind: it.kind, text: `${tag}${hhmm}: ${it.text}` };
   });
 
   // Serial lab trends (two or more dated values of the same test).
