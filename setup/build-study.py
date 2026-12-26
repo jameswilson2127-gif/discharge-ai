@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Builds /study/ from study/notes.json and updates sitemap.xml.   Run: python3 setup/build-study.py
 
-Each note: slug, title, topic, date (YYYY-MM-DD), checked (YYYY-MM-DD), summary, points [..], source, file
+Each note: slug, title, topic, date (YYYY-MM-DD), checked (YYYY-MM-DD), summary, source, file,
+and updates [{"heading", "items": [[short label, text], ..]}] = the key points shown on the page, above the PDF link.
 "file" is the PDF's name in the Supabase bucket "study-free". Never commit the PDFs: this repo is public.
 """
 import json, re, sys
@@ -14,7 +15,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT   # optional folder, for test builds
 SITE = "https://dischargeai.in"
 BUCKET = "https://nlsrmiesrtnzwuutyzxo.supabase.co/storage/v1/object/public/study-free/"
-FIELDS = ("slug", "title", "topic", "date", "checked", "summary", "points", "source", "file")
+FIELDS = ("slug", "title", "topic", "date", "checked", "summary", "updates", "source", "file")
 
 notes = json.loads((OUT / "study/notes.json").read_text("utf-8"))
 seen = set()
@@ -76,6 +77,9 @@ def cta(src):
     return f'''    <div class="cta"><b>Writing discharge summaries?</b><p>First 5 patients free. Snap the case-file photos, mask the IDs, and get a full summary in your department's format to check.</p>
 <a class="btn big" href="../?src={src}">Try Discharge AI free →</a></div>'''
 
+def updates(n):
+    return "\n".join(f'    <h2>{esc(u["heading"])}</h2>\n    <ul class="points">' + "".join(f"<li><b>{esc(a)}:</b> {esc(b)}</li>" for a, b in u["items"]) + "</ul>" for u in n["updates"])
+
 def card(n):
     return (f'<a class="gcard" href="{n["slug"]}"><span class="kind">{esc(n["topic"])} · {nice(n["date"])}</span>'
             f'<b>{esc(n["title"])}</b><span>{esc(n["summary"])}</span></a>')
@@ -83,7 +87,7 @@ def card(n):
 pub = {"@type": "Organization", "name": "DischargeAI", "url": SITE}
 for old in (OUT / "study").glob("*.html"): old.unlink()
 
-desc = "Free one-page PDF notes on recent guideline changes in medicine, for residents and medical students."
+desc = "Free PDF notes on recent guideline changes in medicine, for residents and medical students."
 listing = f'<div class="cards">{"".join(map(card, notes))}</div>' if notes else '<p class="empty">The first notes are on their way. Please check back soon.</p>'
 (OUT / "study/index.html").write_text(page("Free Medicine Study Notes (PDF)", desc, "/study/", f'''    <p class="crumbs"><a href="../">DischargeAI</a> › Study</p>
     <h1>Study notes</h1>
@@ -99,10 +103,11 @@ for n in notes:
     <h1>{esc(n["title"])}</h1>
     <p class="meta-line">{esc(n["topic"])} · {nice(n["date"])} · Last checked {nice(n["checked"])}</p>
     <p class="lede">{esc(n["summary"])}</p>
+    <p class="jump"><a href="#pdf">Just want the PDF? Jump to it ↓</a></p>
+{updates(n)}
+    <h2 id="pdf">Get the full notes</h2>
     <div class="dl"><a class="btn primary big" href="{url}?download={quote(n["file"])}">⬇ Download PDF</a><a class="btn big" href="{url}">Open PDF</a></div>
-    <h2>What's inside</h2>
-    <ul class="points">{"".join(f"<li>{esc(p)}</li>" for p in n["points"])}</ul>
-    <p class="source-line"><b>Source:</b> {esc(n["source"])}</p>
+    <p class="source-line"><b>Sources:</b> {esc(n["source"])}</p>
 {cta("study_" + n["slug"].replace("-", "_"))}{related}''', {"@context": "https://schema.org", "@type": "Article", "headline": n["title"], "description": n["summary"], "datePublished": n["date"], "dateModified": n["checked"], "mainEntityOfPage": f'{SITE}/study/{n["slug"]}', "publisher": pub}), "utf-8")
 
 sm = OUT / "sitemap.xml"

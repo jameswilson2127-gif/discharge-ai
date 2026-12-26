@@ -1,1 +1,72 @@
-[]
+[
+ {
+  "slug": "stroke-2026",
+  "title": "Stroke guidelines 2026: what changed",
+  "topic": "Neurology",
+  "date": "2026-12-26",
+  "checked": "2026-12-26",
+  "summary": "The key changes in the 2026 AHA/ASA guidelines for ischaemic stroke and intracerebral haemorrhage, with a free 5-page PDF.",
+  "updates": [
+   {
+    "heading": "Ischaemic stroke (January 2026)",
+    "items": [
+     [
+      "Two lysis options",
+      "within 4.5 hours, give tenecteplase 0.25 mg/kg as a single bolus (max 25 mg) or alteplase 0.9 mg/kg (max 90 mg)."
+     ],
+     [
+      "Ask “is it disabling?”",
+      "treat eligible patients with a disabling deficit whatever the NIHSS, and don't wait for advanced imaging."
+     ],
+     [
+      "Mild, non-disabling deficit",
+      "dual antiplatelet therapy is preferred over lysis."
+     ],
+     [
+      "Unknown onset or 4.5–9 hours",
+      "lysis is an option for selected patients whose advanced imaging shows salvageable tissue."
+     ],
+     [
+      "Thrombectomy, 0–6 hours",
+      "recommended for ICA or M1 occlusion with NIHSS ≥6, prestroke mRS 0–1 and ASPECTS 3–10."
+     ],
+     [
+      "Large core, 6–24 hours",
+      "thrombectomy is now recommended for ICA or M1 occlusion with ASPECTS 3–5 if age <80, NIHSS ≥6, prestroke mRS 0–1 and no significant mass effect."
+     ],
+     [
+      "Basilar occlusion",
+      "thrombectomy is recommended within 24 hours if NIHSS ≥10, baseline mRS 0–1 and PC-ASPECTS ≥6."
+     ],
+     [
+      "After reperfusion",
+      "don't push systolic BP below 140 (it may harm after thrombectomy) or glucose down to 80–130 mg/dL."
+     ]
+    ]
+   },
+   {
+    "heading": "Intracerebral haemorrhage (December 2026)",
+    "items": [
+     [
+      "Run a “Code ICH”",
+      "from arrival, brain imaging within 25 minutes; first BP drug, anticoagulant reversal and neurosurgical consult within 60 minutes."
+     ],
+     [
+      "BP target",
+      "for mild to moderate ICH within 6 hours and systolic 140–220, reach 130–140 within 30–60 minutes of starting treatment. Above 220, lower it more cautiously."
+     ],
+     [
+      "Factor Xa inhibitor bleeds",
+      "four-factor PCC may be reasonable. Andexanet alfa was withdrawn from the US market in December 2025."
+     ],
+     [
+      "Surgery",
+      "in selected lobar bleeds, minimally invasive surgery or stereotactic craniotomy within 24–48 hours can improve function. The same benefit isn't shown for deep bleeds."
+     ]
+    ]
+   }
+  ],
+  "source": "AHA/ASA 2026 guidelines for acute ischaemic stroke (Stroke, doi 10.1161/STR.0000000000000513) and spontaneous intracerebral haemorrhage (Stroke, doi 10.1161/STR.0000000000000541); FDA safety communication on Andexxa, December 2025. The PDF lists its own sources.",
+  "file": "stroke-guidelines-2026.pdf"
+ }
+]

@@ -2,3 +2,5 @@
 .points { padding-left: 20px; }
 .source-line { font-size: 13.5px; color: var(--muted); margin: 14px 0 0; }
 .empty { background: var(--card); border: 1px dashed var(--line-2); border-radius: var(--radius); padding: 22px 18px; color: var(--muted); }
+.jump { margin: 0; }
+#pdf { scroll-margin-top: 74px; }
