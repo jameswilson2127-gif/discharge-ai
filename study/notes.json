@@ -68,5 +68,63 @@
   ],
   "source": "AHA/ASA 2026 guidelines for acute ischaemic stroke (Stroke, doi 10.1161/STR.0000000000000513) and spontaneous intracerebral haemorrhage (Stroke, doi 10.1161/STR.0000000000000541); FDA safety communication on Andexxa, December 2025. The PDF lists its own sources.",
   "file": "stroke-guidelines-2026.pdf"
+ },
+ {
+  "slug": "snakebite-protocol",
+  "title": "Snakebite management: the national protocol",
+  "topic": "Emergency medicine",
+  "date": "2026-12-27",
+  "checked": "2026-12-27",
+  "summary": "How to manage snakebite by India's national protocol: first aid, who needs antivenom, the 20-minute clotting test and the right dose, with a free 3-page PDF.",
+  "updates": [
+   {
+    "heading": "First aid and who needs antivenom",
+    "items": [
+     [
+      "First aid",
+      "splint the bitten limb like a fracture. No tourniquet, no cutting or sucking, no herbal remedies, and don't let the patient walk."
+     ],
+     [
+      "A bite alone isn't an indication",
+      "give antivenom (ASV) only for envenoming: spontaneous bleeding, ptosis or weakness, rapidly spreading swelling, or incoagulable blood."
+     ],
+     [
+      "20-minute clotting test",
+      "2 mL of venous blood in a clean, new, dry glass tube, left for 20 minutes, then tilted. Still liquid means incoagulable: give ASV."
+     ],
+     [
+      "Observe everyone",
+      "keep every snakebite patient under observation for 24 hours."
+     ]
+    ]
+   },
+   {
+    "heading": "Dose and follow-up",
+    "items": [
+     [
+      "First dose",
+      "10 vials over 30 minutes (6 vials for saw-scaled viper). Same dose for children and in pregnancy. No test dose."
+     ],
+     [
+      "Neurotoxic",
+      "no improvement at 1 hour: give 10 more vials. Maximum 20 vials."
+     ],
+     [
+      "Viper (vasculotoxic)",
+      "repeat the clotting test every 6 hours and repeat ASV until the blood clots."
+     ],
+     [
+      "Ptosis",
+      "try atropine plus neostigmine; a positive response is at least 50% recovery of ptosis within an hour. Don't use it in confirmed krait bite."
+     ],
+     [
+      "Reactions",
+      "adrenaline 0.5 mg IM for adults (0.01 mg/kg in children)."
+     ]
+    ]
+   }
+  ],
+  "source": "Ministry of Health & Family Welfare, Government of India: Standard Treatment Guidelines, Management of Snake Bite (August 2017). The PDF lists its own sources.",
+  "file": "snakebite-protocol.pdf"
  }
 ]
