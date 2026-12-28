@@ -126,5 +126,59 @@
   ],
   "source": "Ministry of Health & Family Welfare, Government of India: Standard Treatment Guidelines, Management of Snake Bite (August 2017). The PDF lists its own sources.",
   "file": "snakebite-protocol-v2.pdf"
+ },
+ {
+  "slug": "hyponatraemia-workup",
+  "title": "Hyponatraemia: the 4-step workup",
+  "topic": "Internal medicine",
+  "date": "2026-12-28",
+  "checked": "2026-12-28",
+  "summary": "How to work up low sodium in the right order: serum osmolality, danger signs, urine osmolality, urine sodium, then volume status, with a flowchart and a free 4-page PDF.",
+  "updates": [
+   {
+    "heading": "The order that works",
+    "items": [
+     [
+      "Step 1: is it real?",
+      "check serum osmolality. High means glucose or mannitol; normal suggests lipids, paraproteins or post-TURP fluid. Only low osmolality (<275) is true hypotonic hyponatraemia."
+     ],
+     [
+      "Step 2: is the brain in danger?",
+      "vomiting, seizures or drowsiness: treat first with a 3% saline bolus, investigate after."
+     ],
+     [
+      "Step 3: urine osmolality",
+      "100 or less means relative water excess: polydipsia, beer potomania, tea-and-toast diet."
+     ],
+     [
+      "Step 4: urine sodium",
+      "30 or less suggests low effective volume (GI loss, heart failure, cirrhosis). Above 30: diuretics, adrenal insufficiency, hypothyroidism or SIAD. Assess volume status last."
+     ]
+    ]
+   },
+   {
+    "heading": "Before you call it SIADH",
+    "items": [
+     [
+      "Diagnosis of exclusion",
+      "check cortisol, thyroid function and the drug chart first."
+     ],
+     [
+      "Diuretics",
+      "they raise urine sodium, so interpret it with caution."
+     ],
+     [
+      "Supportive clue",
+      "serum uric acid below 4 mg/dL favours SIAD."
+     ],
+     [
+      "Speed limit",
+      "no more than 10 mmol/L in the first 24 hours (8 if high risk of osmotic demyelination)."
+     ]
+    ]
+   }
+  ],
+  "source": "European clinical practice guideline on hyponatraemia (Spasovski et al., 2014), with the SALSA trial (2021) and newer NEJM Evidence studies. The PDF lists its own sources.",
+  "file": "hyponatraemia-workup.pdf"
  }
 ]
