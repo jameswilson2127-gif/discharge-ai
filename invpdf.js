@@ -124,9 +124,13 @@ export function invPdf(d) {
   const f2 = add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>");
   const pagesId = objs.length + 1 + pages.length * 2 + 1; // placeholder, fixed below
   const kids = [];
+  // Optional small grey watermark in the footer of every page, beside the page number.
+  const wm = d.watermark
+    ? `q 0.55 g BT /F1 7 Tf ${M.toFixed(2)} ${(M - 18).toFixed(2)} Td ${pdfStr(clean(String(d.watermark)))} Tj ET Q\n`
+    : "";
   const pageObjs = pages.map((content, i) => {
     const total = pages.length;
-    const withNo = `${content}\nBT /F1 7.5 Tf ${(W - M - 40).toFixed(2)} ${(M - 18).toFixed(2)} Td ${pdfStr(`Page ${i + 1} of ${total}`)} Tj ET`;
+    const withNo = `${wm}${content}\nBT /F1 7.5 Tf ${(W - M - 40).toFixed(2)} ${(M - 18).toFixed(2)} Td ${pdfStr(`Page ${i + 1} of ${total}`)} Tj ET`;
     const c = add(`<< /Length ${withNo.length} >>\nstream\n${withNo}\nendstream`);
     const p = add(`__PAGE__${c}`);
     kids.push(p);

@@ -1,8 +1,8 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { CONFIG } from "./config.js?v=53";
-import { DEFAULT_TEMPLATE, BUILTIN_TEMPLATES, isBuiltin, builtinById, suggestBuiltin, KINDS, buildDoc, normaliseTemplate, esc, setFactSource } from "./doc.js?v=53";
-import { buildChronology } from "./chrono.js?v=53";
-import { labPanel, consistencyIssues } from "./checks.js?v=53";
+import { CONFIG } from "./config.js?v=54";
+import { DEFAULT_TEMPLATE, BUILTIN_TEMPLATES, isBuiltin, builtinById, suggestBuiltin, KINDS, buildDoc, normaliseTemplate, esc, setFactSource } from "./doc.js?v=54";
+import { buildChronology } from "./chrono.js?v=54";
+import { labPanel, consistencyIssues } from "./checks.js?v=54";
 
 /* ============================================================
    Setup & helpers
@@ -2195,6 +2195,25 @@ function bind() {
     try { await navigator.clipboard.writeText($("#doc").innerText); toast("Copied."); }
     catch { toast("Copy failed. Select the text and copy manually.", true); }
   });
+  // Watermark on printed / PDF copies: on by default, the doctor can switch it off (remembered on this device).
+  const WM_KEY = "dai_wm";
+  const wmOn = () => { try { return localStorage.getItem(WM_KEY) !== "0"; } catch { return true; } };
+  // A small grey line in the bottom margin of every printed page (Chrome, Edge, Samsung Internet;
+  // browsers without page-margin support simply print without it).
+  const setWm = (on) => {
+    let st = document.getElementById("wmStyle");
+    if (on && !st) {
+      st = document.createElement("style"); st.id = "wmStyle";
+      st.textContent = '@media print { @page { @bottom-left { content: "Made with Discharge AI · dischargeai.in"; font: 7.5pt system-ui, sans-serif; color: #8a9593; } } }';
+      document.head.appendChild(st);
+    } else if (!on && st) st.remove();
+  };
+  $("#wmToggle").checked = wmOn();
+  setWm(wmOn());
+  $("#wmToggle").addEventListener("change", (e) => {
+    try { localStorage.setItem(WM_KEY, e.target.checked ? "1" : "0"); } catch { /* ignore */ }
+    setWm(e.target.checked);
+  });
   $("#printBtn").addEventListener("click", () => {
     if (!$("#finalVerify").checked) return;
     const left = ($("#doc").innerText.match(/_{3,}|\[\?\]/g) || []).length;
@@ -2221,8 +2240,8 @@ function bind() {
       return { head: rows[0] || [], rows: rows.slice(1) };
     });
     try {
-      const { invPdf } = await import("./invpdf.js?v=53");
-      const blob = invPdf({ title: "INVESTIGATIONS", subtitle: txt($(".dept", doc)), patient, tables });
+      const { invPdf } = await import("./invpdf.js?v=54");
+      const blob = invPdf({ title: "INVESTIGATIONS", subtitle: txt($(".dept", doc)), patient, tables, watermark: $("#wmToggle").checked ? "Made with Discharge AI · dischargeai.in" : "" });
       const name = (state.patient.name || "").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "_");
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);

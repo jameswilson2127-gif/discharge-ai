@@ -9,7 +9,7 @@
   <title>Discharge AI — discharge summaries from case-file photos</title>
   <meta name="description" content="Photograph progress sheets, investigations and treatment charts. Review what the AI read, then print a draft discharge summary in your department's own format." />
   <meta name="theme-color" content="#ffffff" />
-  <link rel="stylesheet" href="styles.css?v=53" />
+  <link rel="stylesheet" href="styles.css?v=54" />
 </head>
 <body>
   <header class="topbar no-print">
@@ -261,6 +261,7 @@
           </label>
           <button id="regenBtn" class="btn">↻ Rewrite</button>
           <button id="copyBtn" class="btn" disabled>Copy text</button>
+          <label class="inline wm-toggle" title="Adds a small 'Made with Discharge AI' line at the foot of each printed / PDF page"><input type="checkbox" id="wmToggle" checked /> Watermark</label>
           <button id="printBtn" class="btn primary" disabled>Print / Save PDF</button>
           <button id="invPdfBtn" class="btn" hidden>⬇ Investigations PDF</button>
           <button id="newBtn" class="btn danger">New patient</button>
@@ -400,6 +401,6 @@
 
   <div id="toast" class="toast no-print" hidden></div>
 
-  <script type="module" src="app.js?v=53"></script>
+  <script type="module" src="app.js?v=54"></script>
 </body>
 </html>

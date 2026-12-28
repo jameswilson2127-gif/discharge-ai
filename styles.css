@@ -569,3 +569,6 @@ body.region-blocked > *:not(#regionBlock) { display: none !important; }
 .region-card p { color: #33413f; line-height: 1.55; margin: 0 0 12px; }
 .region-card .muted { color: #6b7a78; font-size: .92rem; }
 .region-logo { width: 54px; height: 54px; margin: 0 auto; border-radius: 14px; background: #0f5f57; color: #fff; font-weight: 800; font-size: 1.3rem; display: flex; align-items: center; justify-content: center; }
+
+/* Watermark toggle next to Print (the footer line itself is added as a page-margin rule by app.js) */
+.wm-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
