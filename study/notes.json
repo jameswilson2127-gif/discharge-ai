@@ -180,5 +180,63 @@
   ],
   "source": "European clinical practice guideline on hyponatraemia (Spasovski et al., 2014), with the SALSA trial (2021) and newer NEJM Evidence studies. The PDF lists its own sources.",
   "file": "hyponatraemia-workup.pdf"
+ },
+ {
+  "slug": "surviving-sepsis-2026",
+  "title": "Surviving Sepsis 2026: what changed",
+  "topic": "Critical care",
+  "date": "2026-12-29",
+  "checked": "2026-12-29",
+  "summary": "The key changes in the 2026 Surviving Sepsis Campaign adult guidelines: screening, antibiotic timing, narrower empiric cover, fluids, vasopressors and steroids, with a free 3-page PDF.",
+  "updates": [
+   {
+    "heading": "Recognition and antibiotics",
+    "items": [
+     [
+      "Screening",
+      "use NEWS/NEWS2, MEWS or SIRS rather than qSOFA as the only screening tool (strong recommendation)."
+     ],
+     [
+      "Timing",
+      "probable sepsis or possible shock: antibiotics within 1 hour. Possible sepsis without shock: rapid workup, then within 3 hours if infection still looks likely."
+     ],
+     [
+      "Narrower cover",
+      "no anaerobic cover unless risk factors are present, and no routine empiric antifungals."
+     ],
+     [
+      "Beta-lactams",
+      "loading dose, then prolonged infusion (now a strong recommendation)."
+     ]
+    ]
+   },
+   {
+    "heading": "Resuscitation",
+    "items": [
+     [
+      "Fluids",
+      "at least 30 mL/kg crystalloid in 3 hours, using ideal or adjusted body weight if BMI is over 30. Balanced crystalloids over saline."
+     ],
+     [
+      "Albumin",
+      "crystalloids alone are preferred over adding albumin."
+     ],
+     [
+      "Pressure",
+      "norepinephrine first; MAP above 65, or 60–65 is acceptable at age 65 and over."
+     ],
+     [
+      "After resuscitation",
+      "active fluid removal is suggested once the patient is stable."
+     ],
+     [
+      "Steroids",
+      "still suggested for septic shock, but the certainty of evidence is now low."
+     ]
+    ]
+   }
+  ],
+  "source": "Surviving Sepsis Campaign: International Guidelines for Management of Sepsis and Septic Shock 2026 (Crit Care Med / Intensive Care Med). The PDF lists its own sources.",
+  "file": "surviving-sepsis-2026.pdf"
  }
 ]
