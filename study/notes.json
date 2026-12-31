@@ -305,5 +305,42 @@
   ],
   "source": "2025 AHA/ACC high blood pressure guideline (Circulation 2025) and the AHA statement on elevated blood pressure in acute care. The PDF lists its own sources.",
   "file": "hypertension-2025.pdf"
+ },
+ {
+  "slug": "ward-rules-2027",
+  "title": "5 ward rules to update for 2027",
+  "topic": "Internal medicine",
+  "date": "2026-12-31",
+  "checked": "2026-12-31",
+  "summary": "Five practice changes from 2026 to carry into 2027: ferritin thresholds (ASH), oxygen in asthma (GINA), PE categories A–E (AHA/ACC), BP in diabetes (ADA 2027) and the PEITHO-3 trial, with a free 2-page PDF.",
+  "updates": [
+   {
+    "heading": "The five updates",
+    "items": [
+     [
+      "Iron deficiency",
+      "ASH 2026 suggests a ferritin threshold of 30 ng/mL or below in adults, instead of 15. Up to 50 may apply with heavy periods or pregnancy with anaemia."
+     ],
+     [
+      "Asthma oxygen",
+      "GINA 2026: no supplemental oxygen unless SpO2 is below 92%; upper target 95%."
+     ],
+     [
+      "Pulmonary embolism",
+      "the first AHA/ACC PE guideline replaces massive and submassive with Clinical Categories A to E."
+     ],
+     [
+      "Diabetes and BP",
+      "ADA 2027: start two BP drugs from a confirmed 140/90, down from 150/90."
+     ],
+     [
+      "PEITHO-3",
+      "reduced-dose alteplase in stable intermediate-high risk PE: 4% vs 5% for death or collapse (not significant), and more severe bleeding (6 vs 0). Anticoagulation remains standard."
+     ]
+    ]
+   }
+  ],
+  "source": "ASH 2026 iron deficiency guideline, GINA 2026, 2026 AHA/ACC acute PE guideline, ADA Standards of Care 2027, PEITHO-3 (Lancet 2026). The PDF lists its own sources.",
+  "file": "ward-rules-2027.pdf"
  }
 ]
