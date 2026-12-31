@@ -1,6 +1,6 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { CONFIG } from "./config.js?v=54";
-import { esc } from "./doc.js?v=54";
+import { CONFIG } from "./config.js?v=55";
+import { esc } from "./doc.js?v=55";
 
 const sb = createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY);
 const $ = (s, r = document) => r.querySelector(s);
@@ -108,6 +108,7 @@ function userCard(u) {
       <span>Paid <b>${paise(u.paid_paise_total)}</b></span>
       <span>Templates <b>${int(u.templates)}</b></span>
       <span>Joined <b>${date(u.created_at)}</b></span>
+      <span>Joined via <b>${esc(u.signup_source ? (u.signup_source === "referral" && u.referred_by_email ? `referral (${u.referred_by_email})` : u.signup_source) : (u.referred_by_email ? `referral (${u.referred_by_email})` : "unknown"))}</b></span>
       <span>Last active <b>${date(u.last_active)}</b></span>
     </div>
     <div class="acts">

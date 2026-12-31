@@ -1,8 +1,8 @@
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-import { CONFIG } from "./config.js?v=54";
-import { DEFAULT_TEMPLATE, BUILTIN_TEMPLATES, isBuiltin, builtinById, suggestBuiltin, KINDS, buildDoc, normaliseTemplate, esc, setFactSource } from "./doc.js?v=54";
-import { buildChronology } from "./chrono.js?v=54";
-import { labPanel, consistencyIssues } from "./checks.js?v=54";
+import { CONFIG } from "./config.js?v=55";
+import { DEFAULT_TEMPLATE, BUILTIN_TEMPLATES, isBuiltin, builtinById, suggestBuiltin, KINDS, buildDoc, normaliseTemplate, esc, setFactSource } from "./doc.js?v=55";
+import { buildChronology } from "./chrono.js?v=55";
+import { labPanel, consistencyIssues } from "./checks.js?v=55";
 
 /* ============================================================
    Setup & helpers
@@ -2240,7 +2240,7 @@ function bind() {
       return { head: rows[0] || [], rows: rows.slice(1) };
     });
     try {
-      const { invPdf } = await import("./invpdf.js?v=54");
+      const { invPdf } = await import("./invpdf.js?v=55");
       const blob = invPdf({ title: "INVESTIGATIONS", subtitle: txt($(".dept", doc)), patient, tables, watermark: $("#wmToggle").checked ? "Made with Discharge AI · dischargeai.in" : "" });
       const name = (state.patient.name || "").replace(/[^\w\s-]/g, "").trim().replace(/\s+/g, "_");
       const a = document.createElement("a");
