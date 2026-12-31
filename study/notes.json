@@ -349,7 +349,7 @@
   "topic": "Internal medicine",
   "date": "2026-12-31",
   "checked": "2026-12-31",
-  "summary": "The ten biggest guideline and trial changes of 2026, month by month: stroke, PE, sepsis, lipids, asthma, iron, heart failure, COPD, diabetes BP and PEITHO-3, with a free 3-page PDF.",
+  "summary": "The ten biggest guideline and trial changes of 2026, month by month: stroke, PE, sepsis, lipids, asthma, iron, heart failure, COPD, diabetes BP and PEITHO-3, with a free 4-page PDF.",
   "updates": [
    {
     "heading": "January to May",
@@ -403,6 +403,6 @@
    }
   ],
   "source": "2026 guidelines from AHA/ASA, AHA/ACC, SSC, ACC/AHA, GINA, ASH, ESC, GOLD 2027 and ADA 2027, plus PEITHO-3 (Lancet 2026). The PDF lists its own sources.",
-  "file": "recap-2026.pdf"
+  "file": "recap-2026-v2.pdf"
  }
 ]
