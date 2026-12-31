@@ -342,5 +342,67 @@
   ],
   "source": "ASH 2026 iron deficiency guideline, GINA 2026, 2026 AHA/ACC acute PE guideline, ADA Standards of Care 2027, PEITHO-3 (Lancet 2026). The PDF lists its own sources.",
   "file": "ward-rules-2027.pdf"
+ },
+ {
+  "slug": "recap-2026",
+  "title": "2026 in 10 updates: the year in review",
+  "topic": "Internal medicine",
+  "date": "2026-12-31",
+  "checked": "2026-12-31",
+  "summary": "The ten biggest guideline and trial changes of 2026, month by month: stroke, PE, sepsis, lipids, asthma, iron, heart failure, COPD, diabetes BP and PEITHO-3, with a free 3-page PDF.",
+  "updates": [
+   {
+    "heading": "January to May",
+    "items": [
+     [
+      "Stroke (AHA/ASA)",
+      "alteplase or tenecteplase within 4.5 hours, and wider thrombectomy eligibility."
+     ],
+     [
+      "Pulmonary embolism (AHA/ACC)",
+      "Clinical Categories A to E replace massive and submassive; DOACs over warfarin."
+     ],
+     [
+      "Sepsis (SSC)",
+      "screen with NEWS, MEWS or SIRS rather than qSOFA alone; prolonged beta-lactam infusion is a strong recommendation."
+     ],
+     [
+      "Cholesterol (ACC/AHA)",
+      "LDL goals are back: below 70 mg/dL with ASCVD, below 55 if very high risk; measure Lp(a) once in every adult."
+     ],
+     [
+      "Asthma (GINA)",
+      "oxygen only if SpO2 is below 92%, upper target 95%."
+     ]
+    ]
+   },
+   {
+    "heading": "Mid-year to December",
+    "items": [
+     [
+      "Iron (ASH)",
+      "ferritin threshold for iron deficiency raised from 15 to 30 ng/mL in adults."
+     ],
+     [
+      "Heart failure (ESC)",
+      "HFmrEF removed; HFrEF now means LVEF below 50%; GLP-1-based therapy enters HFpEF."
+     ],
+     [
+      "COPD (GOLD 2027)",
+      "group A starts on a LAMA."
+     ],
+     [
+      "Diabetes (ADA 2027)",
+      "two BP drugs from a confirmed 140/90, down from 150/90."
+     ],
+     [
+      "PEITHO-3",
+      "reduced-dose alteplase in stable intermediate-high risk PE: no significant benefit and more severe bleeding."
+     ]
+    ]
+   }
+  ],
+  "source": "2026 guidelines from AHA/ASA, AHA/ACC, SSC, ACC/AHA, GINA, ASH, ESC, GOLD 2027 and ADA 2027, plus PEITHO-3 (Lancet 2026). The PDF lists its own sources.",
+  "file": "recap-2026.pdf"
  }
 ]
