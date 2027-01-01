@@ -184,7 +184,7 @@ function renderAccount() {
   const email = session.user.email || "";
   let plan;
   if (isPro()) {
-    const kind = profile.plan === "yearly" ? "Pro yearly" : `Pro ${proLimit()}`;
+    const kind = profile.plan === "promo" ? `Pro · ${CONFIG.PROMO?.label || "January offer"}` : profile.plan === "yearly" ? "Pro yearly" : `Pro ${proLimit()}`;
     plan = `${kind} · till ${new Date(profile.pro_until).toLocaleDateString("en-IN")}`;
   } else {
     const used = usedNow();
@@ -192,7 +192,7 @@ function renderAccount() {
   }
   el.innerHTML = `
     <span class="plan-chip">${esc(plan)}</span>
-    ${isPro() ? "" : `<button class="btn primary small-top" data-menu="upgrade">Upgrade</button>`}
+    ${isPro() && !onPromo() ? "" : `<button class="btn primary small-top" data-menu="upgrade">${onPromo() ? "Keep Pro" : "Upgrade"}</button>`}
     <div class="menu-wrap">
       <button class="avatar" id="menuBtn" aria-haspopup="true" aria-expanded="false" aria-label="Account menu">${esc((email[0] || "?").toUpperCase())}</button>
       <div class="menu" id="menu" hidden>
@@ -557,7 +557,7 @@ async function choosePlan(planId) {
 
 async function pollPro(tries = 12) {
   await loadProfile();
-  if (isPro()) return toast("Pro is active. Thank you!");
+  if (isPro() && !onPromo()) return toast("Pro is active. Thank you!");
   if (tries > 0) setTimeout(() => pollPro(tries - 1), 3000);
   else toast("Payment is processing. Pro will show up shortly; refresh in a minute.", false, 7000);
 }
@@ -972,14 +972,20 @@ const idRow = (p, attr) => `<div class="row id-row">
 const MAX_CASE_PHOTOS = 30;
 const LONG_FILE = 15; // 15+ pages are read as Detailed automatically
 // Patients used by one read: 1–14 pages 1 (Detailed 2); exactly 15 pages 2; 16–30 pages 3. Must match fn-extract.ts.
-function effLength(n = state.photos.length) { return n >= LONG_FILE ? "detailed" : state.patient.length || "standard"; }
-function readUnits(n = state.photos.length) { return n > LONG_FILE ? 3 : effLength(n) === "detailed" ? 2 : 1; }
+// Detailed is Pro-only (the January offer counts as Pro). Free: long files are read at the chosen length.
+function effLength(n = state.photos.length) {
+  const len = state.patient.length || "standard";
+  if (!isPro()) return len === "detailed" ? "standard" : len;
+  return n >= LONG_FILE ? "detailed" : len;
+}
+// Patients used by one read. Pro: 1–14 pages 1 (Detailed 2), 15 pages 2, 16–30 pages 3. Free: 1–15 pages 1, 16–30 pages 2.
+function readUnits(n = state.photos.length) { return n > LONG_FILE ? (isPro() ? 3 : 2) : effLength(n) === "detailed" ? 2 : 1; }
 const unitsText = (u) => `${u} patient${u > 1 ? "s" : ""}`;
 function renderPhotos() {
   if ($("#lenNote")) renderLength();
   const box = $("#photoList");
   const n = state.photos.length, full = n >= MAX_CASE_PHOTOS;
-  $("#photoCount").textContent = `${n} / ${MAX_CASE_PHOTOS} photos${full ? " — limit reached" : n >= LONG_FILE ? ` · long file: read as Detailed, uses ${unitsText(readUnits(n))}` : ""}`;
+  $("#photoCount").textContent = `${n} / ${MAX_CASE_PHOTOS} photos${full ? " — limit reached" : n >= LONG_FILE ? (isPro() ? ` · long file: read as Detailed, uses ${unitsText(readUnits(n))}` : n > LONG_FILE ? ` · long file: read in two parts, uses ${unitsText(readUnits(n))}` : "") : ""}`;
   $("#photoCount").classList.toggle("full", full);
   for (const id of ["#camBtn", "#galBtn"]) $(id).classList.toggle("off", full);
   $("#camInput").disabled = full; $("#galInput").disabled = full;
@@ -1169,7 +1175,8 @@ async function extract() {
     if (left !== null && left < units && !state.data) {
       return toast(`This read uses ${unitsText(units)}${n >= LONG_FILE ? ` (${n} pages)` : " (Detailed)"}, but only ${left} left. ${n >= LONG_FILE ? "Remove some pages or upgrade." : "Choose Concise or Standard."}`, true, 7000);
     }
-    const why = n > LONG_FILE ? `${n} pages: a long file is read as Detailed and` : n === LONG_FILE ? "15 pages: read as Detailed and" : "Detailed";
+    const why = !isPro() && n > LONG_FILE ? `${n} pages: a long file is read in two parts and`
+      : n > LONG_FILE ? `${n} pages: a long file is read as Detailed and` : n === LONG_FILE ? "15 pages: read as Detailed and" : "Detailed";
     if (!confirm(`${why} uses ${unitsText(units)} from your allowance${left !== null ? ` (${left} left)` : ""}. Continue?`)) return;
   }
   busyStages([[`Uploading ${n} page${n > 1 ? "s" : ""}`, 3 + n * 0.4], ["Reading handwriting and reports", 8 + n * 1.6],
@@ -1704,14 +1711,14 @@ function meterHtml() {
   const cls = pct >= 100 ? "full" : pct >= 80 ? "warn" : "";
   const plans = plansView().filter((p) => p.enabled).map((p) => `<button class="btn ${p.best ? "primary" : ""}" data-plan="${esc(p.id)}">${esc(p.name)} · ${p.priceHtml}</button>`).join("");
   const daysLeft = u.pro && profile?.pro_until ? Math.ceil((new Date(profile.pro_until) - Date.now()) / 86400e3) : null;
-  const renew = daysLeft !== null && daysLeft <= 7;
+  const renew = daysLeft !== null && (daysLeft <= 7 || onPromo());
   const w = packWindow();
   const day = (t) => new Date(t).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
-  const when = !w ? "resets on the 1st" : w.end >= w.until ? `valid till ${day(w.until)}` : `renews on ${day(w.end)}`;
-  return `<div class="meter-top"><b>${u.used} of ${u.limit}</b> patients ${u.pro ? "in this pack" : "this month"}<span>${u.pro ? "Pro" : "Free"}</span></div>
+  const when = onPromo() ? `free Pro till ${promoEnd()}` : !w ? "resets on the 1st" : w.end >= w.until ? `valid till ${day(w.until)}` : `renews on ${day(w.end)}`;
+  return `<div class="meter-top"><b>${u.used} of ${u.limit}</b> patients ${u.pro ? "in this pack" : "this month"}<span>${onPromo() ? "Pro · offer" : u.pro ? "Pro" : "Free"}</span></div>
     <div class="meter ${cls}"><i style="width:${Math.min(pct, 100)}%"></i></div>
     <p class="meter-note">${u.left} left${bonusLeft() ? ` + ${bonusLeft()} bonus` : ""} · ${when} <button class="info-btn" data-info="charges" aria-label="How patients are counted">i</button></p>
-    ${u.pro && !renew ? "" : `<div class="meter-up"><span>${renew ? `Pro ends in ${daysLeft} day${daysLeft === 1 ? "" : "s"}. Renew (days are added on top)` : "Upgrade with UPI, cards or net banking"}</span><div class="plan-btns">${plans}</div></div>`}`;
+    ${u.pro && !renew ? "" : `<div class="meter-up"><span>${onPromo() ? `Free Pro ends on ${esc(promoEnd())}. Keep Pro after January (paid days start after the offer)` : renew ? `Pro ends in ${daysLeft} day${daysLeft === 1 ? "" : "s"}. Renew (days are added on top)` : "Upgrade with UPI, cards or net banking"}</span><div class="plan-btns">${plans}</div></div>`}`;
 }
 /* "How patients are counted" card, opened from the ⓘ buttons. */
 function showChargeInfo() {
@@ -1725,9 +1732,11 @@ function showChargeInfo() {
   box.innerHTML = `<div class="ask charge-info" role="dialog" aria-modal="true"><b>How patients are counted</b>
     <table><thead><tr><th>Your file</th><th>Counts as</th></tr></thead><tbody>
       <tr><td>1–14 pages, Concise or Standard</td><td>1 patient</td></tr>
-      <tr><td>1–14 pages, Detailed</td><td>2 patients</td></tr>
-      <tr><td>15 pages (read as Detailed)</td><td>2 patients</td></tr>
-      <tr><td>16–30 pages (read as Detailed)</td><td>3 patients</td></tr>
+      <tr><td>1–14 pages, Detailed (Pro)</td><td>2 patients</td></tr>
+      <tr><td>15 pages (Pro: read as Detailed)</td><td>2 patients</td></tr>
+      <tr><td>16–30 pages (Pro: read as Detailed)</td><td>3 patients</td></tr>
+      <tr><td>15 pages, Free plan (Standard)</td><td>1 patient</td></tr>
+      <tr><td>16–30 pages, Free plan (Standard)</td><td>2 patients</td></tr>
     </tbody></table>
     <ul><li>Rewriting a summary (changing length, template or instructions) is free.</li>
       <li>Reading the same pages again within an hour is free once (Concise and Standard only); any further read is charged. Detailed and 15+ page files are charged on every read.</li>
@@ -1811,6 +1820,7 @@ function renderHome() {
   $("#continueBtn").hidden = !has;
   $("#meterCard").innerHTML = meterHtml();
   $("#meterCard").hidden = !profile;
+  renderPromoBanner();
   maybeShowGroupInvite();
 }
 function waLink() {
@@ -1907,26 +1917,37 @@ function patientsLeft() {
   return Math.max(lim - used, 0) + bonusLeft();
 }
 function renderLength() {
+  if (state.patient.length === "detailed" && profileLoaded && !isPro()) state.patient.length = "standard";
   const len = state.patient.length || "standard";
   const left = patientsLeft();
   // Detailed needs 2 patients; once photos are read, changing length only affects rewrites (no allowance used).
-  const blockDetailed = !state.data && left !== null && left < 2;
-  const longFile = state.photos.length >= LONG_FILE && !state.data;
+  const pro = isPro();
+  const proOnly = !pro; // Detailed is a Pro feature
+  const blockDetailed = proOnly || (!state.data && left !== null && left < 2);
+  const longFile = pro && state.photos.length >= LONG_FILE && !state.data;
   for (const r of $$('input[name="len"]')) {
     r.checked = r.value === len;
     r.disabled = longFile ? r.value !== "detailed" : r.value === "detailed" && blockDetailed;
     if (longFile) r.checked = r.value === "detailed";
-    r.closest(".len").classList.toggle("off", r.disabled);
+    const box = r.closest(".len");
+    box.classList.toggle("off", r.disabled);
+    if (r.value === "detailed") box.classList.toggle("pro-only", proOnly);
   }
-  if ($("#finalLen")) $("#finalLen").value = len;
+  if ($("#finalLen")) {
+    $("#finalLen").value = len;
+    const opt = $("#finalLen").querySelector('option[value="detailed"]');
+    if (opt) { opt.disabled = proOnly; opt.textContent = proOnly ? "Detailed (Pro)" : "Detailed"; }
+  }
   const base = "All lengths keep the diagnosis, key results, every drug change, complications and discharge drugs.";
   $("#lenNote").textContent = longFile ? `${state.photos.length} pages: long files are read as Detailed automatically and use ${unitsText(readUnits())}. ${base}`
+    : proOnly ? `Detailed is a Pro feature. ${base}`
     : left === null ? base
     : blockDetailed ? `Only ${left} patient${left === 1 ? "" : "s"} left this month, so Detailed (2 patients) isn't available. ${base}`
     : `${left} patients left this month. ${base}`;
 }
 function setLength(v) {
   if (!LENGTH_NAMES[v]) return;
+  if (v === "detailed" && !isPro()) { renderLength(); toast("Detailed summaries are a Pro feature."); upgrade(); return; }
   state.patient.length = v;
   store.set(LS, "dai_length", v);
   saveCase();
@@ -1983,6 +2004,11 @@ function renderLanding() {
       <ul>${p.limit ? `<li><b>${p.limit} patients a month</b></li>` : ""}${(CONFIG.PRO_FEATURES || []).map((f) => `<li>${esc(f)}</li>`).join("")}</ul>
       ${p.enabled ? `<button class="btn big ${p.best ? "primary" : ""}" data-signin>Get started</button>` : `<button class="btn big" disabled>Coming soon</button>`}</div>`).join("");
   $("#priceGrid").innerHTML = freeCard + pro;
+  const lp = $("#landingPromo");
+  if (lp) {
+    lp.hidden = !promoActive();
+    if (!lp.hidden) lp.innerHTML = `🎉 <b>January offer:</b> free Pro for everyone till ${esc(promoEnd())}, up to ${Number(CONFIG.PROMO.limit) || 50} patients, Detailed included.`;
+  }
 }
 
 async function loadPublicLimits() {
@@ -1993,6 +2019,23 @@ function applyLimits(lim) {
   if (lim?.free_extract >= 0) CONFIG.FREE_MONTHLY_LIMIT = lim.free_extract;
   if (lim?.pro_extract >= 0) CONFIG.PRO_MONTHLY_LIMIT = lim.pro_extract;
   if (lim?.pricing) CONFIG.PRICING = lim.pricing;
+  if (lim?.promo) CONFIG.PROMO = lim.promo;
+}
+/* January offer (setup/19-january-promo.sql): free Pro for everyone until CONFIG.PROMO.until. */
+function promoActive() { return !!(CONFIG.PROMO?.until && Date.parse(CONFIG.PROMO.until) > Date.now()); }
+function onPromo() { return isPro() && profile?.plan === "promo"; }
+const promoEnd = () => new Date(CONFIG.PROMO?.until || profile?.pro_until).toLocaleDateString("en-IN", { day: "numeric", month: "short" });
+function renderPromoBanner() {
+  const el = $("#promoBanner");
+  if (!el) return;
+  el.hidden = !promoActive() || !onPromo(); // signed-out visitors see the offer on the landing page
+  if (el.hidden) return;
+  const lim = Number(CONFIG.PROMO.limit) || 50;
+  if (onPromo()) {
+    const days = Math.max(Math.ceil((Date.parse(profile.pro_until) - Date.now()) / 86400e3), 0);
+    el.classList.toggle("ending", days <= 7);
+    el.innerHTML = `<b>🎉 Free Pro till ${esc(promoEnd())}</b><span>${days <= 7 ? `Ends in ${days} day${days === 1 ? "" : "s"}. ` : ""}Up to ${lim} patients, Detailed included.</span><button class="btn small" data-promo-keep type="button">Keep Pro after January</button>`;
+  }
 }
 
 /* Plans as shown to doctors: prices and limits come from admin settings (CONFIG.PRICING), with the
@@ -2003,6 +2046,7 @@ const usdFmt = (n) => "$" + (Math.round(n * 100) / 100).toLocaleString("en-US", 
 const PLAN_IDS = ["pro100", "monthly", "yearly"];
 /** Monthly patient limit for the signed-in Pro user's plan. */
 function proLimit() {
+  if (profile?.plan === "promo" && Number(CONFIG.PROMO?.limit) > 0) return Number(CONFIG.PROMO.limit);
   const lim = Number(CONFIG.PRICING?.[profile?.plan]?.limit);
   return lim > 0 ? lim : (CONFIG.PRO_MONTHLY_LIMIT ?? 300);
 }
@@ -2135,6 +2179,7 @@ function bind() {
   $("#optTreatment").addEventListener("change", () => { updateDocWarn(); onDocEdit(); });
   $("#regenBtn").addEventListener("click", generate);
   $("#referHome")?.addEventListener("click", showReferral);
+  $("#promoBanner")?.addEventListener("click", (e) => { if (e.target.closest("[data-promo-keep]")) upgrade(); });
   $("#lenPick").addEventListener("change", (e) => { if (e.target.name === "len") setLength(e.target.value); });
   $("#finalLen").addEventListener("change", (e) => {
     setLength(e.target.value);

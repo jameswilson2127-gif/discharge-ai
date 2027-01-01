@@ -9,7 +9,7 @@
   <title>Discharge AI — discharge summaries from case-file photos</title>
   <meta name="description" content="Photograph progress sheets, investigations and treatment charts. Review what the AI read, then print a draft discharge summary in your department's own format." />
   <meta name="theme-color" content="#ffffff" />
-  <link rel="stylesheet" href="styles.css?v=55" />
+  <link rel="stylesheet" href="styles.css?v=56" />
 </head>
 <body>
   <header class="topbar no-print">
@@ -31,6 +31,7 @@
           </button>
           <a href="#pricing" class="btn ghost big">See pricing</a>
         </div>
+        <p class="landing-promo" id="landingPromo" hidden></p>
         <p class="micro"><span id="freeLine">Free for 5 patients a month</span> · No card needed</p>
       </div>
 
@@ -145,6 +146,7 @@
       </button>
       <button class="btn big continue-btn" id="continueBtn" hidden>Continue current patient →</button>
 
+      <div class="promo-banner" id="promoBanner" hidden></div>
       <div class="meter-card" id="meterCard"></div>
 
       <div class="home-links">
@@ -192,7 +194,7 @@
           <label class="len"><input type="radio" name="len" value="standard" />
             <b>Standard</b><span>About a page. Key days and every change. Suits most stays.</span><em>1 patient</em></label>
           <label class="len"><input type="radio" name="len" value="detailed" />
-            <b>Detailed</b><span>Full day-by-day account with every value. Automatic for files of 15+ pages.</span><em>2 patients</em></label>
+            <b>Detailed <small class="pro-tag">Pro</small></b><span>Full day-by-day account with every value. Automatic for files of 15+ pages on Pro.</span><em>2 patients</em></label>
         </div>
         <p class="note-line" id="lenNote">All lengths keep the diagnosis, key results, every drug change, complications and discharge drugs.</p>
 
@@ -401,6 +403,6 @@
 
   <div id="toast" class="toast no-print" hidden></div>
 
-  <script type="module" src="app.js?v=55"></script>
+  <script type="module" src="app.js?v=56"></script>
 </body>
 </html>

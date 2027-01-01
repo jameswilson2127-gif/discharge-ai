@@ -572,3 +572,12 @@ body.region-blocked > *:not(#regionBlock) { display: none !important; }
 
 /* Watermark toggle next to Print (the footer line itself is added as a page-margin rule by app.js) */
 .wm-toggle { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+
+/* January offer banner + Pro-only Detailed */
+.promo-banner{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin:14px 0 4px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#e7fbf5,#fff6e6);border:1px solid #bfeee0;font-size:14px}
+.promo-banner b{font-size:15px}
+.promo-banner span{color:#435;flex:1 1 200px}
+.promo-banner.ending{border-color:#ffb547;background:#fff4e0}
+.landing-promo{margin:10px auto 0;padding:10px 14px;border-radius:12px;background:#fff6e6;border:1px solid #ffd79a;color:#5a3b00;max-width:560px;font-size:14px}
+.pro-tag{display:inline-block;margin-left:4px;padding:1px 7px;border-radius:999px;background:#0f766e;color:#fff;font-size:11px;font-weight:700;vertical-align:middle}
+.len.pro-only{opacity:.6}
