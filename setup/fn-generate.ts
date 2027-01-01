@@ -48,6 +48,15 @@ async function getUser(req: Request) {
   return u?.id ? u : null;
 }
 
+/** Pro right now (paid or the January offer): same rule as use_quota and isPro() in app.js. */
+async function userIsPro(id: string): Promise<boolean> {
+  try {
+    const r = await fetch(`${env("SUPABASE_URL")}/rest/v1/profiles?id=eq.${id}&select=pro_until`, { headers: serviceHeaders() });
+    const u = r.ok ? (await r.json())?.[0] : null;
+    return !!(u?.pro_until && Date.parse(u.pro_until) > Date.now());
+  } catch { return false; }
+}
+
 async function rpc(name: string, args: unknown) {
   const r = await fetch(`${env("SUPABASE_URL")}/rest/v1/rpc/${name}`, {
     method: "POST", headers: serviceHeaders(), body: JSON.stringify(args),
@@ -312,7 +321,9 @@ async function handle(req: Request): Promise<Response> {
   const system = place.code === "IN" ? SYSTEM
     : SYSTEM.replace("for an Indian teaching hospital", `for a teaching hospital in ${place.name}`)
       + `\n\nLOCAL CONVENTIONS (${place.name}): keep every unit and date exactly as in the case data (dates marked "(Hijri)" stay as written). Use wording a senior doctor in ${place.name} would use; British English spelling.`;
-  const length = ["concise", "standard", "detailed"].includes(String(payload?.length)) ? String(payload.length) : "standard";
+  let length = ["concise", "standard", "detailed"].includes(String(payload?.length)) ? String(payload.length) : "standard";
+  // Detailed is a Pro feature (the January offer counts as Pro); free accounts get Standard.
+  if (length === "detailed" && !(await userIsPro(user.id))) length = "standard";
   // Random per-patient id that links this discharge's AI calls for cost reporting. Contains no patient data.
   const caseId = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(String(payload?.case_id ?? "")) ? String(payload.case_id) : null;
   const c = payload.case;

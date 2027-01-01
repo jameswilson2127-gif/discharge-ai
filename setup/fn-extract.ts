@@ -63,6 +63,15 @@ async function getUser(req: Request) {
   return u?.id ? u : null;
 }
 
+/** Pro right now (paid or the January offer): same rule as use_quota and isPro() in app.js. */
+async function userIsPro(id: string): Promise<boolean> {
+  try {
+    const r = await fetch(`${env("SUPABASE_URL")}/rest/v1/profiles?id=eq.${id}&select=pro_until`, { headers: serviceHeaders() });
+    const u = r.ok ? (await r.json())?.[0] : null;
+    return !!(u?.pro_until && Date.parse(u.pro_until) > Date.now());
+  } catch { return false; }
+}
+
 async function rpc(name: string, args: unknown) {
   const r = await fetch(`${env("SUPABASE_URL")}/rest/v1/rpc/${name}`, {
     method: "POST", headers: serviceHeaders(), body: JSON.stringify(args),
@@ -435,9 +444,13 @@ async function handle(req: Request): Promise<Response> {
     total += im.data.length;
   }
   if (total > MAX_TOTAL_B64) return json({ error: "Photos are too large in total. Remove a few." }, 400);
-  // Long files: read as Detailed. Patients used: 1–14 pages 1 (Detailed 2); 15 pages 2; 16–30 pages 3.
-  if (images.length >= LONG_FILE) length = "detailed";
-  const cost = images.length > LONG_FILE ? 3 : length === "detailed" ? 2 : 1;
+  // Detailed is a Pro feature (the January offer counts as Pro). Free accounts are read at Standard.
+  const pro = await userIsPro(user.id);
+  if (!pro && length === "detailed") length = "standard";
+  // Long files. Pro: read as Detailed; patients used 1–14 pages 1 (Detailed 2), 15 pages 2, 16–30 pages 3.
+  // Free: read at the chosen length; 1–15 pages 1, 16–30 pages 2 (read in two halves).
+  if (pro && images.length >= LONG_FILE) length = "detailed";
+  const cost = images.length > LONG_FILE ? (pro ? 3 : 2) : length === "detailed" ? 2 : 1;
 
   // Same pages read again within an hour (e.g. the phone lost the first answer when the doctor switched
   // apps) is not charged again. Only a one-way fingerprint of the photos is stored, never the photos.
@@ -446,7 +459,7 @@ async function handle(req: Request): Promise<Response> {
   const photoSig = [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
   let freeReread = false;
   // Detailed and 15+ page files cost several times more to read, so they are charged on every read.
-  if (length !== "detailed") try {
+  if (length !== "detailed" && images.length < LONG_FILE) try {
     const since = new Date(Date.now() - Number(env("FREE_REREAD_MINUTES", "60")) * 60e3).toISOString();
     const r = await fetch(`${env("SUPABASE_URL")}/rest/v1/usage_events?user_id=eq.${user.id}&kind=eq.extract&ok=is.true&photo_sig=eq.${photoSig}&created_at=gt.${encodeURIComponent(since)}&select=charged`, { headers: serviceHeaders() });
     const rows = r.ok ? await r.json() : [];
