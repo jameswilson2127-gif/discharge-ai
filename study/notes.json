@@ -404,5 +404,72 @@
   ],
   "source": "2026 guidelines from AHA/ASA, AHA/ACC, SSC, ACC/AHA, GINA, ASH, ESC, GOLD 2027 and ADA 2027, plus PEITHO-3 (Lancet 2026). The PDF lists its own sources.",
   "file": "recap-2026-v2.pdf"
+ },
+ {
+  "slug": "ada-2027",
+  "title": "ADA 2027: what changed in the diabetes Standards of Care",
+  "topic": "Endocrinology",
+  "date": "2027-01-02",
+  "checked": "2027-01-02",
+  "summary": "The key changes in the ADA Standards of Care in Diabetes 2027: CGM from diagnosis, automated insulin delivery, BP, lipids, kidney protection, weight, liver and a new diabetes category, with a free 3-page PDF.",
+  "updates": [
+   {
+    "heading": "Technology and treatment",
+    "items": [
+     [
+      "CGM",
+      "recommended from diagnosis for people on any diabetes treatment, including non-insulin regimens. If HbA1c is unreliable, use the glucose management indicator from at least 14 days of CGM data."
+     ],
+     [
+      "Automated insulin delivery",
+      "preferred for adults with type 1 diabetes; may be considered in type 2 on basal insulin not at target."
+     ],
+     [
+      "Weekly insulin",
+      "once-weekly basal insulin is added as an option."
+     ]
+    ]
+   },
+   {
+    "heading": "Heart, kidney, weight and liver",
+    "items": [
+     [
+      "Blood pressure",
+      "two drugs from a confirmed 140/90 (was 150/90); target below 130/80, systolic below 120 if high risk and safe."
+     ],
+     [
+      "Lipids",
+      "measure Lp(a) at least once; PREVENT for risk; apoB can guide intensification; a CAC score of zero should not delay LDL lowering."
+     ],
+     [
+      "Kidneys",
+      "consider an SGLT2 inhibitor to prevent CKD in type 2 diabetes with or at risk of ASCVD."
+     ],
+     [
+      "Weight",
+      "initial goal 5–7%; GLP-1 RA or dual GIP/GLP-1 agonists preferred; weight-loss supplements discouraged."
+     ],
+     [
+      "Liver",
+      "FIB-4 of 1.0 or more: elastography. Resmetirom may be considered for F2–F3 fibrosis."
+     ]
+    ]
+   },
+   {
+    "heading": "New and other",
+    "items": [
+     [
+      "Malnutrition-related diabetes",
+      "a new distinct category: low body weight (BMI below 18.5), low tendency to ketoacidosis, often misclassified as type 1 or 2."
+     ],
+     [
+      "Eyes",
+      "retinopathy screening every 2 years may suit selected stable patients without retinopathy."
+     ]
+    ]
+   }
+  ],
+  "source": "American Diabetes Association. Standards of Care in Diabetes—2027. Diabetes Care 2027;50(Suppl 1). The PDF lists its own sources.",
+  "file": "ada-2027.pdf"
  }
 ]
